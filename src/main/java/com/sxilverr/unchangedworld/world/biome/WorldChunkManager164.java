@@ -16,6 +16,8 @@ import net.minecraft.world.gen.layer.IntCache;
 import com.sxilverr.unchangedworld.world.Settings164;
 import com.sxilverr.unchangedworld.world.gen.layer.GenLayer164;
 
+import cpw.mods.fml.common.Loader;
+
 public class WorldChunkManager164 extends WorldChunkManager {
 
     private final GenLayer genBiomes;
@@ -25,6 +27,13 @@ public class WorldChunkManager164 extends WorldChunkManager {
 
     public WorldChunkManager164(World world, Settings164 settings) {
         GenLayer[] layers = GenLayer164.initializeAllBiomeGenerators(world.getSeed(), settings);
+        if (Loader.isModLoaded("climatecontrol")) {
+            layers = this.getModdedBiomeGenerators(
+                world.getWorldInfo()
+                    .getTerrainType(),
+                world.getSeed(),
+                layers);
+        }
         this.genBiomes = layers[0];
         this.biomeIndexLayer = layers[1];
         this.biomeCache = new BiomeCache(this);
