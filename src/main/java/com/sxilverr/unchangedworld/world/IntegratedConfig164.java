@@ -108,6 +108,11 @@ public final class IntegratedConfig164 {
             BIOMES,
             false,
             "1.7.10 biomes such as savanna, mesa, birch forest, deep oceans, etc. 1.6.4 layout only.");
+        loaded.deepOceanIslands = config.getBoolean(
+            "deepOceanIslands",
+            BIOMES,
+            false,
+            "Tiny islands that generate inside deep oceans. Requires newBiomes and 1.6.4 layout.");
 
         loaded.gravelOceanFloor = config.getBoolean("gravelOceanFloor", SURFACE, false, "Gravel under deep water.");
         loaded.deepSandstone = config.getBoolean("deepSandstone", SURFACE, false, "Deeper sandstone under sand.");

@@ -51,6 +51,9 @@ public class GenLayer164 extends GenLayer {
 
         int biomeSize = settings.biomeSize;
 
+        boolean newBiomes = settings.newBiomes && layout164;
+        continents = newBiomes ? new GenLayer164(4L, continents, GenLayer164::deepOcean) : continents;
+
         GenLayer rivers = new GenLayerRiverInit164(100L, continents);
         rivers = GenLayerZoom164.magnify(1000L, rivers, biomeSize + 2);
         rivers = new GenLayer164(1L, rivers, GenLayer164::river);
@@ -65,10 +68,9 @@ public class GenLayer164 extends GenLayer {
             dryness = GenLayerZoom164.magnify(2200L, new GenLayerRoll164(7L, 1, 2), 2);
         }
 
-        boolean newBiomes = settings.newBiomes && layout164;
         GenLayer biomes = new GenLayerBiome164(
             200L,
-            newBiomes ? new GenLayer164(4L, continents, GenLayer164::deepOcean) : continents,
+            continents,
             zones,
             dryness,
             settings.moddedBiomes,
@@ -77,7 +79,10 @@ public class GenLayer164 extends GenLayer {
             settings.vanillaBiomeWeight);
         biomes = GenLayerZoom164.magnify(1000L, biomes, 2);
         if (!beta) {
-            biomes = new GenLayer164(1000L, biomes, (owner, p, i, w) -> hills(owner, p, i, w, newBiomes));
+            biomes = new GenLayer164(
+                1000L,
+                biomes,
+                (owner, p, i, w) -> hills(owner, p, i, w, newBiomes, settings.deepOceanIslands));
         }
         biomes = new GenLayerSubBiome164(1500L, biomes, settings.moddedBiomes);
 
@@ -217,7 +222,7 @@ public class GenLayer164 extends GenLayer {
             : p[i];
     }
 
-    private static int hills(GenLayer164 layer, int[] p, int i, int w, boolean newBiomes) {
+    private static int hills(GenLayer164 layer, int[] p, int i, int w, boolean newBiomes, boolean deepOceanIslands) {
         int center = p[i];
         boolean roll = layer.nextInt(3) == 0;
         boolean mutated = center >= MUTATION && ModdedBiomes164.isVanilla(center);
@@ -250,7 +255,7 @@ public class GenLayer164 extends GenLayer {
             hills = BiomeGenBase.mesa.biomeID;
         } else if (newBiomes && base == BiomeGenBase.extremeHills.biomeID) {
             hills = BiomeGenBase.extremeHillsPlus.biomeID;
-        } else if (base == BiomeGenBase.deepOcean.biomeID && layer.nextInt(3) == 0) {
+        } else if (deepOceanIslands && base == BiomeGenBase.deepOcean.biomeID && layer.nextInt(3) == 0) {
             hills = layer.nextInt(2) == 0 ? BiomeGenBase.plains.biomeID : BiomeGenBase.forest.biomeID;
         }
 
