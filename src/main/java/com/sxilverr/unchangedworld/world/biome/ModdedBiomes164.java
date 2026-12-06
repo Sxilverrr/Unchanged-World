@@ -40,20 +40,28 @@ public final class ModdedBiomes164 {
     }
 
     public static Map<BiomeGenBase, Integer> temperateWeights() {
-        Map<BiomeGenBase, Integer> weights = new LinkedHashMap<BiomeGenBase, Integer>();
-        addForge(weights, BiomeType.DESERT, BiomeType.WARM, BiomeType.COOL);
-        addBiomesOPlenty(weights, BiomesOPlenty164.HOT, BiomesOPlenty164.WARM, BiomesOPlenty164.COOL);
-        return weights;
+        return weights(BiomeType.DESERT, BiomeType.WARM, BiomeType.COOL);
     }
 
     public static Map<BiomeGenBase, Integer> snowyWeights() {
-        return weights(BiomeType.ICY, BiomesOPlenty164.ICY);
+        return weights(BiomeType.ICY);
     }
 
-    public static Map<BiomeGenBase, Integer> weights(BiomeType forgeType, int biomesOPlentyType) {
+    public static Map<BiomeGenBase, Integer> weights(BiomeType... types) {
         Map<BiomeGenBase, Integer> weights = new LinkedHashMap<BiomeGenBase, Integer>();
-        addForge(weights, forgeType);
-        addBiomesOPlenty(weights, biomesOPlentyType);
+
+        for (BiomeType type : types) {
+            add(weights, BiomeManager.getBiomes(type));
+        }
+
+        for (BiomeType type : types) {
+            add(weights, BiomesOPlenty164.overworldBiomes(type.ordinal()));
+        }
+
+        for (BiomeType type : types) {
+            add(weights, Highlands164.biomes(type));
+        }
+
         return weights;
     }
 
@@ -68,7 +76,12 @@ public final class ModdedBiomes164 {
         }
 
         for (int i = 0, parents = biomes.size(); i < parents; ++i) {
-            for (BiomeEntry entry : BiomesOPlenty164.subBiomes(biomes.get(i).biomeID)) {
+            int id = biomes.get(i).biomeID;
+            List<BiomeEntry> children = new ArrayList<BiomeEntry>(BiomesOPlenty164.subBiomes(id));
+            children.addAll(Highlands164.subBiomes(id));
+            children.addAll(Highlands164.hills(id));
+
+            for (BiomeEntry entry : children) {
                 if (entry != null && isModded(entry.biome) && !biomes.contains(entry.biome)) {
                     biomes.add(entry.biome);
                 }
@@ -88,18 +101,6 @@ public final class ModdedBiomes164 {
         }
 
         return modded;
-    }
-
-    private static void addForge(Map<BiomeGenBase, Integer> weights, BiomeType... types) {
-        for (BiomeType type : types) {
-            add(weights, BiomeManager.getBiomes(type));
-        }
-    }
-
-    private static void addBiomesOPlenty(Map<BiomeGenBase, Integer> weights, int... temperatureTypes) {
-        for (int type : temperatureTypes) {
-            add(weights, BiomesOPlenty164.overworldBiomes(type));
-        }
     }
 
     private static void add(Map<BiomeGenBase, Integer> weights, Collection<BiomeEntry> entries) {

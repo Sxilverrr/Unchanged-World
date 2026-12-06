@@ -24,6 +24,7 @@ public final class Settings164 {
     public int vanillaBiomeWeight = 10;
     public boolean climateZones;
     public boolean newBiomes;
+    public boolean deepOceanIslands = true;
     public boolean flowers1710;
     public boolean doubleTallGrass = true;
     public boolean forestDoublePlants;

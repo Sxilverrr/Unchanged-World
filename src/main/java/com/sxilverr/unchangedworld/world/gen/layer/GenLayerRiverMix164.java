@@ -9,6 +9,7 @@ import net.minecraft.world.gen.layer.GenLayer;
 import net.minecraft.world.gen.layer.IntCache;
 
 import com.sxilverr.unchangedworld.world.biome.BiomesOPlenty164;
+import com.sxilverr.unchangedworld.world.biome.Highlands164;
 import com.sxilverr.unchangedworld.world.biome.ModdedBiomes164;
 
 public class GenLayerRiverMix164 extends GenLayer {
@@ -22,6 +23,10 @@ public class GenLayerRiverMix164 extends GenLayer {
         this.biomePatternGeneratorChain = biomeChain;
         this.riverPatternGeneratorChain = riverChain;
         Arrays.fill(this.moddedRivers, -1);
+
+        for (BiomeGenBase biome : moddedBiomes ? ModdedBiomes164.generating() : new ArrayList<BiomeGenBase>()) {
+            this.moddedRivers[biome.biomeID] = Highlands164.river(biome.biomeID);
+        }
 
         List<BiomeGenBase> generating = moddedBiomes ? BiomesOPlenty164.generating() : new ArrayList<BiomeGenBase>();
 

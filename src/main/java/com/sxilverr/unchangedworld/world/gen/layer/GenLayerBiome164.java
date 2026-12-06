@@ -10,7 +10,6 @@ import net.minecraft.world.gen.layer.GenLayer;
 import net.minecraft.world.gen.layer.IntCache;
 import net.minecraftforge.common.BiomeManager.BiomeType;
 
-import com.sxilverr.unchangedworld.world.biome.BiomesOPlenty164;
 import com.sxilverr.unchangedworld.world.biome.ModdedBiomes164;
 
 public class GenLayerBiome164 extends GenLayer {
@@ -63,7 +62,7 @@ public class GenLayerBiome164 extends GenLayer {
 
         if (zones != null) {
             this.zonePools[WARM] = zone(
-                moddedBiomes ? ModdedBiomes164.weights(BiomeType.DESERT, BiomesOPlenty164.HOT) : none,
+                moddedBiomes ? ModdedBiomes164.weights(BiomeType.DESERT) : none,
                 vanillaWeight,
                 new BiomeGenBase[] { BiomeGenBase.jungle, BiomeGenBase.jungle, BiomeGenBase.swampland },
                 with(
@@ -72,7 +71,7 @@ public class GenLayerBiome164 extends GenLayer {
                     BiomeGenBase.savanna,
                     BiomeGenBase.mesaPlateau));
             this.zonePools[TEMPERATE] = zone(
-                moddedBiomes ? ModdedBiomes164.weights(BiomeType.WARM, BiomesOPlenty164.WARM) : none,
+                moddedBiomes ? ModdedBiomes164.weights(BiomeType.WARM) : none,
                 vanillaWeight,
                 with(
                     newBiomes,
@@ -81,12 +80,12 @@ public class GenLayerBiome164 extends GenLayer {
                     BiomeGenBase.birchForest),
                 new BiomeGenBase[] { BiomeGenBase.plains, BiomeGenBase.extremeHills });
             this.zonePools[COOL] = zone(
-                moddedBiomes ? ModdedBiomes164.weights(BiomeType.COOL, BiomesOPlenty164.COOL) : none,
+                moddedBiomes ? ModdedBiomes164.weights(BiomeType.COOL) : none,
                 vanillaWeight,
                 with(newBiomes, new BiomeGenBase[] { BiomeGenBase.taiga, BiomeGenBase.forest }, BiomeGenBase.megaTaiga),
                 new BiomeGenBase[] { BiomeGenBase.taiga, BiomeGenBase.extremeHills });
             this.zonePools[COLD] = zone(
-                moddedBiomes ? ModdedBiomes164.weights(BiomeType.ICY, BiomesOPlenty164.ICY) : none,
+                moddedBiomes ? ModdedBiomes164.weights(BiomeType.ICY) : none,
                 vanillaWeight,
                 with(
                     newBiomes,
