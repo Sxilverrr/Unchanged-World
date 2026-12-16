@@ -23,7 +23,11 @@ public abstract class BlockMixin {
     @Inject(method = "dropBlockAsItemWithChance", at = @At("HEAD"), cancellable = true)
     private void unchangedworld$dropLike164(World world, int x, int y, int z, int meta, float chance, int fortune,
         CallbackInfo ci) {
-        if (!Generation164.isActive()) {
+        Block block = (Block) (Object) this;
+
+        if (!Generation164.isActive() || !block.getClass()
+            .getName()
+            .startsWith("net.minecraft.")) {
             return;
         }
 
@@ -33,7 +37,6 @@ public abstract class BlockMixin {
             return;
         }
 
-        Block block = (Block) (Object) this;
         int count = block.quantityDroppedWithBonus(fortune, world.rand);
 
         for (int i = 0; i < count; ++i) {
