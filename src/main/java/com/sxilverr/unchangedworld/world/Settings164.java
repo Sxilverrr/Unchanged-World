@@ -6,6 +6,7 @@ public final class Settings164 {
     public int biomeLayout;
     public boolean terrain1710;
     public int biomeHeights;
+    public boolean amplified;
     public boolean caves1710;
     public boolean ravines1710;
     public boolean lighting1710;
@@ -40,4 +41,8 @@ public final class Settings164 {
     public boolean hillsTrees1710;
     public boolean snowTrees1710;
     public boolean jungleTrees1710;
+
+    public int height() {
+        return this.amplified ? 256 : 128;
+    }
 }

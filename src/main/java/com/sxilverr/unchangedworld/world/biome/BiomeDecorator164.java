@@ -110,6 +110,10 @@ public class BiomeDecorator164 {
         return true;
     }
 
+    protected int height() {
+        return 128;
+    }
+
     protected int randX() {
         return this.chunkX + this.rand.nextInt(16) + 8;
     }
@@ -131,7 +135,7 @@ public class BiomeDecorator164 {
     protected void decorateGrass() {
         for (int i = 0; i < this.grassPerChunk(); ++i) {
             int x = this.randX();
-            int y = this.rand.nextInt(128);
+            int y = this.rand.nextInt(this.height());
             int z = this.randZ();
             this.getRandomWorldGenForGrass()
                 .generate(this.world, this.rand, x, y, z);
@@ -189,7 +193,7 @@ public class BiomeDecorator164 {
             for (int i = 0; i < this.settings.waterlilyPerChunk; ++i) {
                 int x = this.randX();
                 int z = this.randZ();
-                int y = this.rand.nextInt(128);
+                int y = this.rand.nextInt(this.height());
 
                 while (y > 0 && this.world.getBlock(x, y - 1, z) == Blocks.air) {
                     --y;
@@ -238,7 +242,7 @@ public class BiomeDecorator164 {
                     this.world,
                     this.rand,
                     this.randX(),
-                    this.rand.nextInt(this.rand.nextInt(120) + 8),
+                    this.rand.nextInt(this.rand.nextInt(this.height() - 8) + 8),
                     this.randZ());
             }
 
@@ -247,7 +251,7 @@ public class BiomeDecorator164 {
                     this.world,
                     this.rand,
                     this.randX(),
-                    this.rand.nextInt(this.rand.nextInt(this.rand.nextInt(112) + 8) + 8),
+                    this.rand.nextInt(this.rand.nextInt(this.rand.nextInt(this.height() - 16) + 8) + 8),
                     this.randZ());
             }
         }
@@ -344,7 +348,7 @@ public class BiomeDecorator164 {
 
     private void scatter(WorldGenerator generator, int count) {
         for (int i = 0; i < count; ++i) {
-            generator.generate(this.world, this.rand, this.randX(), this.rand.nextInt(128), this.randZ());
+            generator.generate(this.world, this.rand, this.randX(), this.rand.nextInt(this.height()), this.randZ());
         }
     }
 
@@ -352,7 +356,7 @@ public class BiomeDecorator164 {
         for (int i = 0; i < count; ++i) {
             int x = this.randX();
             int z = this.randZ();
-            generator.generate(this.world, this.rand, x, this.rand.nextInt(128), z);
+            generator.generate(this.world, this.rand, x, this.rand.nextInt(this.height()), z);
         }
     }
 

@@ -61,6 +61,7 @@ public final class IntegratedConfig164 {
                 .indexOf(
                     config
                         .getString("biomeHeights", CATEGORY, V164, "Biome heights for 1.6.4 terrain.", OLD_VERSIONS)));
+        loaded.amplified = config.getBoolean("amplified", CATEGORY, false, "Amplified terrain. Needs 1.6.4 terrain.");
         loaded.caves1710 = is1710(CATEGORY, "caves", "Caves.");
         loaded.ravines1710 = is1710(CATEGORY, "ravines", "Ravines.");
         loaded.lighting1710 = is1710(CATEGORY, "lighting", "Chunk lighting rules.");

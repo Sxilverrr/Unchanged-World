@@ -91,11 +91,13 @@ public class ChunkProvider164 implements IChunkProvider {
     private final Settings164 settings;
     private final BiomeDecorator164 decorator;
     private final NoiseGeneratorPerlin stoneNoise1710;
+    private final int height;
 
     public ChunkProvider164(World world, long seed, boolean mapFeaturesEnabled, Settings164 settings,
         BiomeDecorator164 decorator) {
         this.worldObj = world;
         this.settings = settings;
+        this.height = settings.height();
         this.decorator = decorator;
         this.mapFeaturesEnabled = mapFeaturesEnabled;
         this.rand = new Random(seed);
@@ -147,15 +149,16 @@ public class ChunkProvider164 implements IChunkProvider {
     public void generateTerrain(int chunkX, int chunkZ, Block[] blocks) {
         this.biomesForGeneration = this.worldObj.getWorldChunkManager()
             .getBiomesForGeneration(this.biomesForGeneration, chunkX * 4 - 2, chunkZ * 4 - 2, 10, 10);
-        this.noiseArray = this.initializeNoiseField(this.noiseArray, chunkX * 4, 0, chunkZ * 4, 5, 17, 5);
+        int sizeY = this.height / 8 + 1;
+        this.noiseArray = this.initializeNoiseField(this.noiseArray, chunkX * 4, 0, chunkZ * 4, 5, sizeY, 5);
 
         for (int cx = 0; cx < 4; ++cx) {
             for (int cz = 0; cz < 4; ++cz) {
-                for (int cy = 0; cy < 16; ++cy) {
-                    int i00 = (cx * 5 + cz) * 17 + cy;
-                    int i01 = i00 + 17;
-                    int i10 = i00 + 85;
-                    int i11 = i00 + 102;
+                for (int cy = 0; cy < sizeY - 1; ++cy) {
+                    int i00 = (cx * 5 + cz) * sizeY + cy;
+                    int i01 = i00 + sizeY;
+                    int i10 = i00 + sizeY * 5;
+                    int i11 = i10 + sizeY;
                     double n00 = this.noiseArray[i00];
                     double n01 = this.noiseArray[i01];
                     double n10 = this.noiseArray[i10];
@@ -257,7 +260,7 @@ public class ChunkProvider164 implements IChunkProvider {
                 Block top = columnTop;
                 Block filler = columnFiller;
 
-                for (int y = 127; y >= 0; --y) {
+                for (int y = this.height - 1; y >= 0; --y) {
                     int index = (x * 16 + z) * 256 + y;
 
                     if (y <= 0 + this.rand.nextInt(5)) {
@@ -430,14 +433,22 @@ public class ChunkProvider164 implements IChunkProvider {
                         Biome164 neighbour = Biome164.get(
                             this.biomesForGeneration[ix + ox + 2 + (iz + oz + 2) * (sizeX + 5)],
                             this.settings.biomeHeights);
-                        float weight = this.parabolicField[ox + 2 + (oz + 2) * 5] / (neighbour.minHeight + 2.0F);
+                        float min = neighbour.minHeight;
+                        float max = neighbour.maxHeight;
+
+                        if (this.settings.amplified && min > 0.0F) {
+                            min = 1.0F + min * 2.0F;
+                            max = 1.0F + max * 4.0F;
+                        }
+
+                        float weight = this.parabolicField[ox + 2 + (oz + 2) * 5] / (min + 2.0F);
 
                         if (neighbour.minHeight > center.minHeight) {
                             weight /= 2.0F;
                         }
 
-                        maxSum += neighbour.maxHeight * weight;
-                        minSum += neighbour.minHeight * weight;
+                        maxSum += max * weight;
+                        minSum += min * weight;
                         weightSum += weight;
                     }
                 }
@@ -477,8 +488,8 @@ public class ChunkProvider164 implements IChunkProvider {
                     double offset = (double) minSum;
                     double scale = (double) maxSum;
                     offset += depthNoise * 0.2D;
-                    offset = offset * (double) sizeY / 16.0D;
-                    double midpoint = (double) sizeY / 2.0D + offset * 4.0D;
+                    offset = offset * 17.0D / 16.0D;
+                    double midpoint = 8.5D + offset * 4.0D;
                     double density = 0.0D;
                     double falloff = ((double) iy - midpoint) * 12.0D * 128.0D / 128.0D / scale;
 
@@ -561,14 +572,14 @@ public class ChunkProvider164 implements IChunkProvider {
                     this.worldObj,
                     this.rand,
                     x + this.rand.nextInt(16) + 8,
-                    this.rand.nextInt(128),
+                    this.rand.nextInt(this.height),
                     z + this.rand.nextInt(16) + 8);
         }
 
         if (this.populates(provider, chunkX, chunkZ, villageGenerated, EventType.LAVA) && !villageGenerated
             && this.rand.nextInt(8) == 0) {
             int px = x + this.rand.nextInt(16) + 8;
-            int py = this.rand.nextInt(this.rand.nextInt(120) + 8);
+            int py = this.rand.nextInt(this.rand.nextInt(this.height - 8) + 8);
             int pz = z + this.rand.nextInt(16) + 8;
 
             if (py < 63 || this.rand.nextInt(10) == 0) {
@@ -584,7 +595,7 @@ public class ChunkProvider164 implements IChunkProvider {
                         this.worldObj,
                         this.rand,
                         x + this.rand.nextInt(16) + 8,
-                        this.rand.nextInt(128),
+                        this.rand.nextInt(this.height),
                         z + this.rand.nextInt(16) + 8);
             }
         }

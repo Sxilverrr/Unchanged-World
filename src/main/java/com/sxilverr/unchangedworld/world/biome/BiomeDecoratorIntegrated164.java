@@ -153,6 +153,11 @@ public class BiomeDecoratorIntegrated164 extends BiomeDecorator164 {
     }
 
     @Override
+    protected int height() {
+        return this.options.height();
+    }
+
+    @Override
     protected WorldGenerator getRandomWorldGenForTrees() {
         switch (this.settings.kind) {
             case FOREST:
