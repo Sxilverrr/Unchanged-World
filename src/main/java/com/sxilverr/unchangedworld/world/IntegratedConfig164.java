@@ -11,16 +11,19 @@ public final class IntegratedConfig164 {
     public static final String CATEGORY = "integrated";
     private static final String BIOMES = "integrated.biomes";
     private static final String WEIGHTS = "integrated.biomes.weights";
+    private static final String ZONE_WEIGHTS = "integrated.biomes.zones";
     private static final String SURFACE = "integrated.surface";
     private static final String DECORATION = "integrated.decoration";
     private static final String TREES = "integrated.trees";
     private static final String WEIGHT = "Higher values will make the biome more common. A value of 0 will disable the biome.";
     private static final String NEW_WEIGHT = WEIGHT + " Needs newBiomes.";
+    private static final String ZONE_WEIGHT = "Higher values will make the zone more common. A value of 0 will disable the zone.";
     private static final String V164 = "1.6.4";
     private static final String V1710 = "1.7.10";
     private static final String[] VERSIONS = { V164, V1710 };
     private static final String[] OLD_VERSIONS = { V164, "1.1", "Beta 1.8" };
     private static final String[] BIOME_LAYOUTS = { V164, V1710, "1.1", "Beta 1.8" };
+    private static final String[] ZONES = { "warm", "temperate", "cool", "cold" };
     private static final String[] BIOME_SIZES = { "0.5x", "1x (Vanilla)", "2x", "4x (Large Biomes)", "8x" };
 
     private static Configuration config;
@@ -46,6 +49,7 @@ public final class IntegratedConfig164 {
         config.setCategoryComment(CATEGORY, "Integrated 1.6.4 world type. Changes only affect newly generated chunks.");
         config.setCategoryComment(BIOMES, "Options for the 1.6.4, 1.1 and Beta 1.8 biome layouts.");
         config.setCategoryComment(WEIGHTS, "How common each vanilla biome is.");
+        config.setCategoryComment(ZONE_WEIGHTS, "How common each climate zone is. Needs climateZones.");
         config.setCategoryComment(SURFACE, "1.7.10 surface details, used with 1.6.4 surface rules.");
         config.setCategoryComment(DECORATION, "1.7.10 plants added to the 1.6.4 biomes.");
         config.setCategoryComment(TREES, "1.7.10 tree selection for the 1.6.4 biomes.");
@@ -131,6 +135,11 @@ public final class IntegratedConfig164 {
         weight(loaded, "birchForest", BiomeGenBase.birchForest, NEW_WEIGHT);
         weight(loaded, "megaTaiga", BiomeGenBase.megaTaiga, NEW_WEIGHT);
         weight(loaded, "coldTaiga", BiomeGenBase.coldTaiga, NEW_WEIGHT);
+
+        for (int i = 0; i < ZONES.length; ++i) {
+            loaded.zoneWeights[i] = config
+                .getInt(ZONES[i], ZONE_WEIGHTS, Settings164.DEFAULT_BIOME_WEIGHT, 0, 1000, ZONE_WEIGHT);
+        }
 
         loaded.gravelOceanFloor = config.getBoolean("gravelOceanFloor", SURFACE, false, "Gravel under deep water.");
         loaded.deepSandstone = config.getBoolean("deepSandstone", SURFACE, false, "Deeper sandstone under sand.");

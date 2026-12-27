@@ -73,6 +73,10 @@ public class GenLayer164 extends GenLayer {
         if (settings.climateZones && layout164) {
             zones = GenLayerZoom164.magnify(2100L, new GenLayerRoll164(3L, 3, 8), 2);
             zones = new GenLayer164(2L, zones, GenLayer164::climateZone);
+            zones = new GenLayerZoneWeight164(1L, zones, settings.zoneWeights);
+            int edge = settings.zoneWeights[GenLayerBiome164.TEMPERATE] > 0 ? GenLayerBiome164.TEMPERATE
+                : settings.zoneWeights[GenLayerBiome164.COOL] > 0 ? GenLayerBiome164.COOL : GenLayerBiome164.WARM;
+            zones = new GenLayer164(2L, zones, (owner, p, i, w) -> zoneEdge(p, i, w, edge));
             dryness = GenLayerZoom164.magnify(2200L, new GenLayerRoll164(7L, 1, 2), 2);
         }
 
@@ -235,6 +239,12 @@ public class GenLayer164 extends GenLayer {
         }
 
         return GenLayerBiome164.WARM;
+    }
+
+    private static int zoneEdge(int[] p, int i, int w, int edge) {
+        int cold = GenLayerBiome164.COLD;
+        return p[i] == GenLayerBiome164.WARM
+            && (p[i - w] == cold || p[i + 1] == cold || p[i - 1] == cold || p[i + w] == cold) ? edge : p[i];
     }
 
     private static int deepOcean(GenLayer164 layer, int[] p, int i, int w) {

@@ -30,6 +30,8 @@ public final class Settings164 {
     public int vanillaBiomeWeight = 10;
     public final Map<Integer, Integer> biomeWeights = new HashMap<Integer, Integer>();
     public boolean climateZones;
+    public final int[] zoneWeights = { DEFAULT_BIOME_WEIGHT, DEFAULT_BIOME_WEIGHT, DEFAULT_BIOME_WEIGHT,
+        DEFAULT_BIOME_WEIGHT };
     public boolean newBiomes;
     public boolean deepOceanIslands = true;
     public boolean flowers1710;

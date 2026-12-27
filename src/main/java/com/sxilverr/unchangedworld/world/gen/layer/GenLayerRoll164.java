@@ -8,6 +8,10 @@ public class GenLayerRoll164 extends GenLayer {
     private final int chance;
     private final int bound;
 
+    public GenLayerRoll164(long seed, int bound) {
+        this(seed, 0, bound);
+    }
+
     public GenLayerRoll164(long seed, int chance, int bound) {
         super(seed);
         this.chance = chance;
@@ -21,7 +25,8 @@ public class GenLayerRoll164 extends GenLayer {
         for (int y = 0; y < areaHeight; ++y) {
             for (int x = 0; x < areaWidth; ++x) {
                 this.initChunkSeed(areaX + x, areaY + y);
-                out[x + y * areaWidth] = this.nextInt(this.bound) < this.chance ? 1 : 0;
+                int roll = this.nextInt(this.bound);
+                out[x + y * areaWidth] = this.chance == 0 ? roll : roll < this.chance ? 1 : 0;
             }
         }
 
