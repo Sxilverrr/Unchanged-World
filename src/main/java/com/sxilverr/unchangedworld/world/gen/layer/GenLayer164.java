@@ -76,15 +76,7 @@ public class GenLayer164 extends GenLayer {
             dryness = GenLayerZoom164.magnify(2200L, new GenLayerRoll164(7L, 1, 2), 2);
         }
 
-        GenLayer biomes = new GenLayerBiome164(
-            200L,
-            continents,
-            zones,
-            dryness,
-            settings.moddedBiomes,
-            newBiomes,
-            layout164,
-            settings.vanillaBiomeWeight);
+        GenLayer biomes = new GenLayerBiome164(200L, continents, zones, dryness, settings, newBiomes, layout164);
         biomes = GenLayerZoom164.magnify(1000L, biomes, 2);
         if (!beta) {
             BiomeEntry[][] moddedHills = table(settings.moddedBiomes, Highlands164::hills);

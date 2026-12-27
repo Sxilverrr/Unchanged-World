@@ -10,6 +10,7 @@ import net.minecraft.world.gen.layer.GenLayer;
 import net.minecraft.world.gen.layer.IntCache;
 import net.minecraftforge.common.BiomeManager.BiomeType;
 
+import com.sxilverr.unchangedworld.world.Settings164;
 import com.sxilverr.unchangedworld.world.biome.ModdedBiomes164;
 
 public class GenLayerBiome164 extends GenLayer {
@@ -29,8 +30,8 @@ public class GenLayerBiome164 extends GenLayer {
     private final Pool snowyPool;
     private final Pool[][] zonePools = new Pool[4][];
 
-    public GenLayerBiome164(long seed, GenLayer parent, GenLayer zones, GenLayer dryness, boolean moddedBiomes,
-        boolean newBiomes, boolean layout164, int vanillaWeight) {
+    public GenLayerBiome164(long seed, GenLayer parent, GenLayer zones, GenLayer dryness, Settings164 settings,
+        boolean newBiomes, boolean layout164) {
         super(seed);
         this.parent = parent;
         this.zones = zones;
@@ -53,17 +54,17 @@ public class GenLayerBiome164 extends GenLayer {
                 BiomeGenBase.roofedForest,
                 BiomeGenBase.birchForest,
                 BiomeGenBase.megaTaiga),
-            moddedBiomes ? ModdedBiomes164.temperateWeights() : none,
-            vanillaWeight);
+            settings.moddedBiomes ? ModdedBiomes164.temperateWeights() : none,
+            settings);
         this.snowyPool = new Pool(
             with(newBiomes, snowy, BiomeGenBase.coldTaiga),
-            moddedBiomes ? ModdedBiomes164.snowyWeights() : none,
-            vanillaWeight);
+            settings.moddedBiomes ? ModdedBiomes164.snowyWeights() : none,
+            settings);
 
         if (zones != null) {
             this.zonePools[WARM] = zone(
-                moddedBiomes ? ModdedBiomes164.weights(BiomeType.DESERT) : none,
-                vanillaWeight,
+                settings.moddedBiomes ? ModdedBiomes164.weights(BiomeType.DESERT) : none,
+                settings,
                 new BiomeGenBase[] { BiomeGenBase.jungle, BiomeGenBase.jungle, BiomeGenBase.swampland },
                 with(
                     newBiomes,
@@ -71,8 +72,8 @@ public class GenLayerBiome164 extends GenLayer {
                     BiomeGenBase.savanna,
                     BiomeGenBase.mesaPlateau));
             this.zonePools[TEMPERATE] = zone(
-                moddedBiomes ? ModdedBiomes164.weights(BiomeType.WARM) : none,
-                vanillaWeight,
+                settings.moddedBiomes ? ModdedBiomes164.weights(BiomeType.WARM) : none,
+                settings,
                 with(
                     newBiomes,
                     new BiomeGenBase[] { BiomeGenBase.forest, BiomeGenBase.forest, BiomeGenBase.swampland },
@@ -80,13 +81,13 @@ public class GenLayerBiome164 extends GenLayer {
                     BiomeGenBase.birchForest),
                 new BiomeGenBase[] { BiomeGenBase.plains, BiomeGenBase.extremeHills });
             this.zonePools[COOL] = zone(
-                moddedBiomes ? ModdedBiomes164.weights(BiomeType.COOL) : none,
-                vanillaWeight,
+                settings.moddedBiomes ? ModdedBiomes164.weights(BiomeType.COOL) : none,
+                settings,
                 with(newBiomes, new BiomeGenBase[] { BiomeGenBase.taiga, BiomeGenBase.forest }, BiomeGenBase.megaTaiga),
                 new BiomeGenBase[] { BiomeGenBase.taiga, BiomeGenBase.extremeHills });
             this.zonePools[COLD] = zone(
-                moddedBiomes ? ModdedBiomes164.weights(BiomeType.ICY) : none,
-                vanillaWeight,
+                settings.moddedBiomes ? ModdedBiomes164.weights(BiomeType.ICY) : none,
+                settings,
                 with(
                     newBiomes,
                     new BiomeGenBase[] { BiomeGenBase.icePlains, BiomeGenBase.taiga },
@@ -105,7 +106,7 @@ public class GenLayerBiome164 extends GenLayer {
         return all;
     }
 
-    private static Pool[] zone(Map<BiomeGenBase, Integer> modded, int vanillaWeight, BiomeGenBase[] wet,
+    private static Pool[] zone(Map<BiomeGenBase, Integer> modded, Settings164 settings, BiomeGenBase[] wet,
         BiomeGenBase[] dry) {
         Map<BiomeGenBase, Integer> wetModded = new LinkedHashMap<BiomeGenBase, Integer>(modded);
         Map<BiomeGenBase, Integer> dryModded = new LinkedHashMap<BiomeGenBase, Integer>(modded);
@@ -113,7 +114,9 @@ public class GenLayerBiome164 extends GenLayer {
             .removeIf(biome -> biome.rainfall < 0.5F);
         dryModded.keySet()
             .removeIf(biome -> biome.rainfall >= 0.5F);
-        return new Pool[] { new Pool(wet, wetModded, vanillaWeight), new Pool(dry, dryModded, vanillaWeight) };
+        Pool wetPool = new Pool(wet, wetModded, settings);
+        Pool dryPool = new Pool(dry, dryModded, settings);
+        return new Pool[] { wetPool.empty ? dryPool : wetPool, dryPool.empty ? wetPool : dryPool };
     }
 
     @Override
@@ -166,8 +169,9 @@ public class GenLayerBiome164 extends GenLayer {
         private final int[] ids;
         private final int[] weights;
         private final int totalWeight;
+        private final boolean empty;
 
-        private Pool(BiomeGenBase[] vanilla, Map<BiomeGenBase, Integer> modded, int vanillaWeight) {
+        private Pool(BiomeGenBase[] vanilla, Map<BiomeGenBase, Integer> modded, Settings164 settings) {
             int size = vanilla.length + modded.size();
             this.ids = new int[size];
             this.weights = new int[size];
@@ -175,18 +179,26 @@ public class GenLayerBiome164 extends GenLayer {
 
             for (BiomeGenBase biome : vanilla) {
                 this.ids[index] = biome.biomeID;
-                this.weights[index++] = vanillaWeight;
+                this.weights[index++] = settings.vanillaBiomeWeight
+                    * settings.biomeWeights.getOrDefault(biome.biomeID, Settings164.DEFAULT_BIOME_WEIGHT);
             }
 
             for (Map.Entry<BiomeGenBase, Integer> entry : modded.entrySet()) {
                 this.ids[index] = entry.getKey().biomeID;
-                this.weights[index++] = entry.getValue();
+                this.weights[index++] = entry.getValue() * Settings164.DEFAULT_BIOME_WEIGHT;
             }
 
             int divisor = 0;
 
             for (int weight : this.weights) {
                 divisor = gcd(divisor, weight);
+            }
+
+            this.empty = divisor == 0;
+
+            if (this.empty) {
+                Arrays.fill(this.weights, 1);
+                divisor = 1;
             }
 
             int total = 0;

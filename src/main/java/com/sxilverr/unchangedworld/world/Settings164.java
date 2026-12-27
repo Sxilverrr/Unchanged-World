@@ -1,6 +1,11 @@
 package com.sxilverr.unchangedworld.world;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public final class Settings164 {
+
+    public static final int DEFAULT_BIOME_WEIGHT = 10;
 
     public boolean layout1710;
     public int biomeLayout;
@@ -23,6 +28,7 @@ public final class Settings164 {
     public int biomeSize = 4;
     public boolean moddedBiomes = true;
     public int vanillaBiomeWeight = 10;
+    public final Map<Integer, Integer> biomeWeights = new HashMap<Integer, Integer>();
     public boolean climateZones;
     public boolean newBiomes;
     public boolean deepOceanIslands = true;

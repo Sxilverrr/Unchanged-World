@@ -3,15 +3,19 @@ package com.sxilverr.unchangedworld.world;
 import java.io.File;
 import java.util.Arrays;
 
+import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.config.Configuration;
 
 public final class IntegratedConfig164 {
 
     public static final String CATEGORY = "integrated";
     private static final String BIOMES = "integrated.biomes";
+    private static final String WEIGHTS = "integrated.biomes.weights";
     private static final String SURFACE = "integrated.surface";
     private static final String DECORATION = "integrated.decoration";
     private static final String TREES = "integrated.trees";
+    private static final String WEIGHT = "Higher values will make the biome more common. A value of 0 will disable the biome.";
+    private static final String NEW_WEIGHT = WEIGHT + " Needs newBiomes.";
     private static final String V164 = "1.6.4";
     private static final String V1710 = "1.7.10";
     private static final String[] VERSIONS = { V164, V1710 };
@@ -41,6 +45,7 @@ public final class IntegratedConfig164 {
         Settings164 loaded = new Settings164();
         config.setCategoryComment(CATEGORY, "Integrated 1.6.4 world type. Changes only affect newly generated chunks.");
         config.setCategoryComment(BIOMES, "Options for the 1.6.4, 1.1 and Beta 1.8 biome layouts.");
+        config.setCategoryComment(WEIGHTS, "How common each vanilla biome is.");
         config.setCategoryComment(SURFACE, "1.7.10 surface details, used with 1.6.4 surface rules.");
         config.setCategoryComment(DECORATION, "1.7.10 plants added to the 1.6.4 biomes.");
         config.setCategoryComment(TREES, "1.7.10 tree selection for the 1.6.4 biomes.");
@@ -112,6 +117,21 @@ public final class IntegratedConfig164 {
         loaded.deepOceanIslands = config
             .getBoolean("deepOceanIslands", BIOMES, true, "Tiny islands inside deep oceans. Needs newBiomes.");
 
+        weight(loaded, "desert", BiomeGenBase.desert, WEIGHT);
+        weight(loaded, "forest", BiomeGenBase.forest, WEIGHT);
+        weight(loaded, "extremeHills", BiomeGenBase.extremeHills, WEIGHT);
+        weight(loaded, "swampland", BiomeGenBase.swampland, WEIGHT);
+        weight(loaded, "plains", BiomeGenBase.plains, WEIGHT);
+        weight(loaded, "taiga", BiomeGenBase.taiga, WEIGHT);
+        weight(loaded, "jungle", BiomeGenBase.jungle, WEIGHT);
+        weight(loaded, "icePlains", BiomeGenBase.icePlains, WEIGHT);
+        weight(loaded, "savanna", BiomeGenBase.savanna, NEW_WEIGHT);
+        weight(loaded, "mesa", BiomeGenBase.mesaPlateau, NEW_WEIGHT);
+        weight(loaded, "roofedForest", BiomeGenBase.roofedForest, NEW_WEIGHT);
+        weight(loaded, "birchForest", BiomeGenBase.birchForest, NEW_WEIGHT);
+        weight(loaded, "megaTaiga", BiomeGenBase.megaTaiga, NEW_WEIGHT);
+        weight(loaded, "coldTaiga", BiomeGenBase.coldTaiga, NEW_WEIGHT);
+
         loaded.gravelOceanFloor = config.getBoolean("gravelOceanFloor", SURFACE, false, "Gravel under deep water.");
         loaded.deepSandstone = config.getBoolean("deepSandstone", SURFACE, false, "Deeper sandstone under sand.");
         loaded.hillsStonePatches = config
@@ -151,6 +171,11 @@ public final class IntegratedConfig164 {
         }
 
         settings = loaded;
+    }
+
+    private static void weight(Settings164 loaded, String name, BiomeGenBase biome, String comment) {
+        loaded.biomeWeights
+            .put(biome.biomeID, config.getInt(name, WEIGHTS, Settings164.DEFAULT_BIOME_WEIGHT, 0, 1000, comment));
     }
 
     private static boolean is1710(String category, String name, String comment) {
