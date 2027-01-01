@@ -12,15 +12,17 @@ import com.sxilverr.unchangedworld.world.gen.ChunkProvider164;
 public class WorldTypeDefault164 extends WorldType {
 
     public static final String NAME = "default_1_6_4";
+    public static final String LARGE_NAME = "large_1_6_4";
+
+    private static final int LARGE_BIOME_SIZE = 6;
 
     public static boolean current;
 
-    public WorldTypeDefault164() {
-        this(NAME);
-    }
+    private final boolean largeBiomes;
 
-    protected WorldTypeDefault164(String name) {
+    public WorldTypeDefault164(String name, boolean largeBiomes) {
         super(name);
+        this.largeBiomes = largeBiomes;
     }
 
     public static boolean isClimate164(WorldType type) {
@@ -56,7 +58,13 @@ public class WorldTypeDefault164 extends WorldType {
     }
 
     protected Settings164 settings() {
-        return new Settings164();
+        Settings164 settings = new Settings164();
+
+        if (this.largeBiomes) {
+            settings.biomeSize = LARGE_BIOME_SIZE;
+        }
+
+        return settings;
     }
 
     protected BiomeDecorator164 createDecorator() {

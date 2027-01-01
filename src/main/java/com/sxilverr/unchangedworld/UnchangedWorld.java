@@ -34,7 +34,8 @@ public class UnchangedWorld {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         IntegratedConfig164.load(event.getSuggestedConfigurationFile());
-        WorldTypeDefault164 defaultType = new WorldTypeDefault164();
+        WorldTypeDefault164 defaultType = new WorldTypeDefault164(WorldTypeDefault164.NAME, false);
+        WorldTypeDefault164 largeType = new WorldTypeDefault164(WorldTypeDefault164.LARGE_NAME, true);
         WorldTypeIntegrated164 integratedType = new WorldTypeIntegrated164();
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.TERRAIN_GEN_BUS.register(this);
@@ -42,9 +43,11 @@ public class UnchangedWorld {
             .bus()
             .register(this);
         LOG.info(
-            "Registered world types '{}' with id {} and '{}' with id {}",
+            "Registered world types '{}' with id {}, '{}' with id {} and '{}' with id {}",
             defaultType.getWorldTypeName(),
             defaultType.getWorldTypeID(),
+            largeType.getWorldTypeName(),
+            largeType.getWorldTypeID(),
             integratedType.getWorldTypeName(),
             integratedType.getWorldTypeID());
     }

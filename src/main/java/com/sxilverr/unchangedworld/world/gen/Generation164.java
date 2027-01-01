@@ -22,11 +22,9 @@ public final class Generation164 {
         return settings != null && !settings.doubleTallGrass;
     }
 
-    public static void begin(Settings164 settings) {
+    public static Settings164 swap(Settings164 settings) {
+        Settings164 previous = SETTINGS.get();
         SETTINGS.set(settings);
-    }
-
-    public static void end() {
-        SETTINGS.remove();
+        return previous;
     }
 }

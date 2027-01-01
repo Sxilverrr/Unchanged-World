@@ -532,12 +532,12 @@ public class ChunkProvider164 implements IChunkProvider {
 
     @Override
     public void populate(IChunkProvider provider, int chunkX, int chunkZ) {
-        Generation164.begin(this.settings);
+        Settings164 outer = Generation164.swap(this.settings);
 
         try {
             this.populate164(provider, chunkX, chunkZ);
         } finally {
-            Generation164.end();
+            Generation164.swap(outer);
         }
     }
 

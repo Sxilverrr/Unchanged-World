@@ -13,7 +13,7 @@ public class WorldTypeIntegrated164 extends WorldTypeDefault164 {
     public static final String NAME = "integrated_1_6_4";
 
     public WorldTypeIntegrated164() {
-        super(NAME);
+        super(NAME, false);
     }
 
     @Override

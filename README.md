@@ -3,6 +3,7 @@
 </p>
 
 - **Default 1.6.4** generates the world exactly as Minecraft 1.6.4 did.
+- **Large Biomes 1.6.4** generates the 1.6.4 Large Biomes world type.
 - **Integrated 1.6.4** customizable world gen in which you can mix 1.6.4 and 1.7 world gen.
 
 ## Requirements
@@ -10,9 +11,9 @@
 
 ## How to use
 
-**World Type** in the world creation menu has two new options: *Default 1.6.4* and *Integrated 1.6.4*.
+**World Type** in the world creation menu has three new options: *Default 1.6.4*, *Large Biomes 1.6.4* and *Integrated 1.6.4*.
 
-On a server, set `level-type=default_1_6_4` or `level-type=integrated_1_6_4` in `server.properties` before the world is created.
+On a server, set `level-type=default_1_6_4`, `level-type=large_1_6_4` or `level-type=integrated_1_6_4` in `server.properties` before the world is created.
 
 ## Configuration
 
