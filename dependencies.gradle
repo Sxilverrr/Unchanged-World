@@ -1,3 +1,0 @@
-dependencies {
-    compileOnly(rfg.deobf("curse.maven:climate-control-geographicraft-76544:2359685"))
-}

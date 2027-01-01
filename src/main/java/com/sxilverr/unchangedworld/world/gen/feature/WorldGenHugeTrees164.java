@@ -6,9 +6,10 @@ import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.WorldGenerator;
 
-public class WorldGenHugeTrees164 extends WorldGenerator {
+import com.sxilverr.unchangedworld.world.World164;
+
+public class WorldGenHugeTrees164 extends WorldGenerator164 {
 
     private final int baseHeight;
 
@@ -36,7 +37,7 @@ public class WorldGenHugeTrees164 extends WorldGenerator {
                 for (int cx = x - radius; cx <= x + radius && canGrow; ++cx) {
                     for (int cz = z - radius; cz <= z + radius && canGrow; ++cz) {
                         if (cy >= 0 && cy < 256) {
-                            Block block = world.getBlock(cx, cy, cz);
+                            Block block = World164.getBlock(world, cx, cy, cz);
 
                             if (block != Blocks.air && block != Blocks.leaves
                                 && block != Blocks.grass
@@ -56,13 +57,13 @@ public class WorldGenHugeTrees164 extends WorldGenerator {
                 return false;
             }
 
-            Block soil = world.getBlock(x, y - 1, z);
+            Block soil = World164.getBlock(world, x, y - 1, z);
 
             if ((soil == Blocks.grass || soil == Blocks.dirt) && y < 256 - height - 1) {
-                world.setBlock(x, y - 1, z, Blocks.dirt, 0, 2);
-                world.setBlock(x + 1, y - 1, z, Blocks.dirt, 0, 2);
-                world.setBlock(x, y - 1, z + 1, Blocks.dirt, 0, 2);
-                world.setBlock(x + 1, y - 1, z + 1, Blocks.dirt, 0, 2);
+                World164.setBlock(world, x, y - 1, z, Blocks.dirt, 0, 2);
+                World164.setBlock(world, x + 1, y - 1, z, Blocks.dirt, 0, 2);
+                World164.setBlock(world, x, y - 1, z + 1, Blocks.dirt, 0, 2);
+                World164.setBlock(world, x + 1, y - 1, z + 1, Blocks.dirt, 0, 2);
                 this.growLeaves(world, x, z, y + height, 2, rand);
 
                 for (int branchY = y + height - 2 - rand.nextInt(4); branchY
@@ -80,66 +81,66 @@ public class WorldGenHugeTrees164 extends WorldGenerator {
                 }
 
                 for (int cy = 0; cy < height; ++cy) {
-                    Block block = world.getBlock(x, y + cy, z);
+                    Block block = World164.getBlock(world, x, y + cy, z);
 
                     if (block == Blocks.air || block == Blocks.leaves) {
                         this.setBlockAndNotifyAdequately(world, x, y + cy, z, Blocks.log, 3);
 
                         if (cy > 0) {
-                            if (rand.nextInt(3) > 0 && world.isAirBlock(x - 1, y + cy, z)) {
+                            if (rand.nextInt(3) > 0 && World164.isAir(world, x - 1, y + cy, z)) {
                                 this.setBlockAndNotifyAdequately(world, x - 1, y + cy, z, Blocks.vine, 8);
                             }
 
-                            if (rand.nextInt(3) > 0 && world.isAirBlock(x, y + cy, z - 1)) {
+                            if (rand.nextInt(3) > 0 && World164.isAir(world, x, y + cy, z - 1)) {
                                 this.setBlockAndNotifyAdequately(world, x, y + cy, z - 1, Blocks.vine, 1);
                             }
                         }
                     }
 
                     if (cy < height - 1) {
-                        block = world.getBlock(x + 1, y + cy, z);
+                        block = World164.getBlock(world, x + 1, y + cy, z);
 
                         if (block == Blocks.air || block == Blocks.leaves) {
                             this.setBlockAndNotifyAdequately(world, x + 1, y + cy, z, Blocks.log, 3);
 
                             if (cy > 0) {
-                                if (rand.nextInt(3) > 0 && world.isAirBlock(x + 2, y + cy, z)) {
+                                if (rand.nextInt(3) > 0 && World164.isAir(world, x + 2, y + cy, z)) {
                                     this.setBlockAndNotifyAdequately(world, x + 2, y + cy, z, Blocks.vine, 2);
                                 }
 
-                                if (rand.nextInt(3) > 0 && world.isAirBlock(x + 1, y + cy, z - 1)) {
+                                if (rand.nextInt(3) > 0 && World164.isAir(world, x + 1, y + cy, z - 1)) {
                                     this.setBlockAndNotifyAdequately(world, x + 1, y + cy, z - 1, Blocks.vine, 1);
                                 }
                             }
                         }
 
-                        block = world.getBlock(x + 1, y + cy, z + 1);
+                        block = World164.getBlock(world, x + 1, y + cy, z + 1);
 
                         if (block == Blocks.air || block == Blocks.leaves) {
                             this.setBlockAndNotifyAdequately(world, x + 1, y + cy, z + 1, Blocks.log, 3);
 
                             if (cy > 0) {
-                                if (rand.nextInt(3) > 0 && world.isAirBlock(x + 2, y + cy, z + 1)) {
+                                if (rand.nextInt(3) > 0 && World164.isAir(world, x + 2, y + cy, z + 1)) {
                                     this.setBlockAndNotifyAdequately(world, x + 2, y + cy, z + 1, Blocks.vine, 2);
                                 }
 
-                                if (rand.nextInt(3) > 0 && world.isAirBlock(x + 1, y + cy, z + 2)) {
+                                if (rand.nextInt(3) > 0 && World164.isAir(world, x + 1, y + cy, z + 2)) {
                                     this.setBlockAndNotifyAdequately(world, x + 1, y + cy, z + 2, Blocks.vine, 4);
                                 }
                             }
                         }
 
-                        block = world.getBlock(x, y + cy, z + 1);
+                        block = World164.getBlock(world, x, y + cy, z + 1);
 
                         if (block == Blocks.air || block == Blocks.leaves) {
                             this.setBlockAndNotifyAdequately(world, x, y + cy, z + 1, Blocks.log, 3);
 
                             if (cy > 0) {
-                                if (rand.nextInt(3) > 0 && world.isAirBlock(x - 1, y + cy, z + 1)) {
+                                if (rand.nextInt(3) > 0 && World164.isAir(world, x - 1, y + cy, z + 1)) {
                                     this.setBlockAndNotifyAdequately(world, x - 1, y + cy, z + 1, Blocks.vine, 8);
                                 }
 
-                                if (rand.nextInt(3) > 0 && world.isAirBlock(x, y + cy, z + 2)) {
+                                if (rand.nextInt(3) > 0 && World164.isAir(world, x, y + cy, z + 2)) {
                                     this.setBlockAndNotifyAdequately(world, x, y + cy, z + 2, Blocks.vine, 4);
                                 }
                             }
@@ -172,7 +173,7 @@ public class WorldGenHugeTrees164 extends WorldGenerator {
                     if ((dx >= 0 || dz >= 0 || dx * dx + dz * dz <= radius * radius)
                         && (dx <= 0 && dz <= 0 || dx * dx + dz * dz <= (radius + 1) * (radius + 1))
                         && (rand.nextInt(4) != 0 || dx * dx + dz * dz <= (radius - 1) * (radius - 1))) {
-                        Block block = world.getBlock(cx, cy, cz);
+                        Block block = World164.getBlock(world, cx, cy, cz);
 
                         if (block == Blocks.air || block == Blocks.leaves) {
                             this.setBlockAndNotifyAdequately(world, cx, cy, cz, Blocks.leaves, 3);

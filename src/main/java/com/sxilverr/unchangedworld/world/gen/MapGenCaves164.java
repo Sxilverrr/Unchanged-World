@@ -6,13 +6,15 @@ import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkPrimer;
 import net.minecraft.world.gen.MapGenBase;
 
+import com.sxilverr.unchangedworld.world.World164;
 import com.sxilverr.unchangedworld.world.biome.Biome164;
 
 public class MapGenCaves164 extends MapGenBase {
 
-    protected void generateCaveNode(long seed, int chunkX, int chunkZ, Block[] blocks, double x, double y, double z,
+    protected void generateCaveNode(long seed, int chunkX, int chunkZ, ChunkPrimer primer, double x, double y, double z,
         float radius, float yaw, float pitch, int step, int steps, double heightScale) {
         double centerX = (double) (chunkX * 16 + 8);
         double centerZ = (double) (chunkZ * 16 + 8);
@@ -57,7 +59,7 @@ public class MapGenCaves164 extends MapGenBase {
                         random.nextLong(),
                         chunkX,
                         chunkZ,
-                        blocks,
+                        primer,
                         x,
                         y,
                         z,
@@ -82,14 +84,14 @@ public class MapGenCaves164 extends MapGenBase {
                     return;
                 }
 
-                if (this.carve(chunkX, chunkZ, blocks, x, y, z, horizontal, vertical) && single) {
+                if (this.carve(chunkX, chunkZ, primer, x, y, z, horizontal, vertical) && single) {
                     break;
                 }
             }
         }
     }
 
-    protected boolean carve(int chunkX, int chunkZ, Block[] blocks, double x, double y, double z, double horizontal,
+    protected boolean carve(int chunkX, int chunkZ, ChunkPrimer primer, double x, double y, double z, double horizontal,
         double vertical) {
         double centerX = (double) (chunkX * 16 + 8);
         double centerZ = (double) (chunkZ * 16 + 8);
@@ -111,7 +113,8 @@ public class MapGenCaves164 extends MapGenBase {
             for (int bz = minZ; bz < maxZ; ++bz) {
                 for (int by = maxY + 1; by >= minY - 1; --by) {
                     if (by >= 0 && by < 128) {
-                        Block block = blocks[(bx * 16 + bz) * 256 + by];
+                        Block block = primer.getBlockState((bx * 16 + bz) * 256 + by)
+                            .getBlock();
 
                         if (block == Blocks.flowing_water || block == Blocks.water) {
                             return false;
@@ -138,7 +141,8 @@ public class MapGenCaves164 extends MapGenBase {
                         double ny = ((double) by + 0.5D - y) / vertical;
 
                         if (this.inside(nx, ny, nz, by)) {
-                            Block block = blocks[index];
+                            Block block = primer.getBlockState(index)
+                                .getBlock();
 
                             if (block == Blocks.grass) {
                                 foundGrass = true;
@@ -146,14 +150,19 @@ public class MapGenCaves164 extends MapGenBase {
 
                             if (block == Blocks.stone || block == Blocks.dirt || block == Blocks.grass) {
                                 if (by < 10) {
-                                    blocks[index] = Blocks.flowing_lava;
+                                    primer.setBlockState(index, Blocks.flowing_lava.getDefaultState());
                                 } else {
-                                    blocks[index] = null;
+                                    primer.setBlockState(index, Blocks.air.getDefaultState());
 
-                                    if (foundGrass && blocks[index - 1] == Blocks.dirt) {
-                                        blocks[index - 1] = Biome164.get(
-                                            this.worldObj
-                                                .getBiomeGenForCoords(bx + chunkX * 16, bz + chunkZ * 16)).topBlock;
+                                    if (foundGrass && primer.getBlockState(index - 1)
+                                        .getBlock() == Blocks.dirt) {
+                                        primer.setBlockState(
+                                            index - 1,
+                                            Biome164.get(
+                                                World164.getBiome(
+                                                    this.worldObj,
+                                                    bx + chunkX * 16,
+                                                    bz + chunkZ * 16)).topBlock);
                                     }
                                 }
                             }
@@ -173,7 +182,7 @@ public class MapGenCaves164 extends MapGenBase {
     }
 
     @Override
-    protected void func_151538_a(World world, int sourceX, int sourceZ, int chunkX, int chunkZ, Block[] blocks) {
+    protected void recursiveGenerate(World world, int sourceX, int sourceZ, int chunkX, int chunkZ, ChunkPrimer primer) {
         int count = this.rand.nextInt(this.rand.nextInt(this.rand.nextInt(40) + 1) + 1);
 
         if (this.rand.nextInt(15) != 0) {
@@ -191,7 +200,7 @@ public class MapGenCaves164 extends MapGenBase {
                     this.rand.nextLong(),
                     chunkX,
                     chunkZ,
-                    blocks,
+                    primer,
                     x,
                     y,
                     z,
@@ -217,7 +226,7 @@ public class MapGenCaves164 extends MapGenBase {
                     this.rand.nextLong(),
                     chunkX,
                     chunkZ,
-                    blocks,
+                    primer,
                     x,
                     y,
                     z,

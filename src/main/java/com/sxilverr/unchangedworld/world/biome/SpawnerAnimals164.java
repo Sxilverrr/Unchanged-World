@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Random;
 
 import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.EntityLiving.SpawnPlacementType;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.passive.EntityChicken;
@@ -16,11 +17,13 @@ import net.minecraft.entity.passive.EntityMooshroom;
 import net.minecraft.entity.passive.EntityPig;
 import net.minecraft.entity.passive.EntitySheep;
 import net.minecraft.entity.passive.EntityWolf;
+import net.minecraft.util.BlockPos;
 import net.minecraft.util.WeightedRandom;
 import net.minecraft.world.SpawnerAnimals;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.biome.BiomeGenBase.SpawnListEntry;
+
 
 public final class SpawnerAnimals164 {
 
@@ -70,7 +73,7 @@ public final class SpawnerAnimals164 {
 
     public static List<SpawnListEntry> creatures(BiomeGenBase biome) {
         if (biome != null && Biome164.find(biome) == null) {
-            return biome.getSpawnableList(EnumCreatureType.creature);
+            return biome.getSpawnableList(EnumCreatureType.CREATURE);
         }
 
         List<SpawnListEntry> list = biome == null ? null : TABLE[biome.biomeID];
@@ -86,7 +89,7 @@ public final class SpawnerAnimals164 {
         }
 
         while (rand.nextFloat() < SPAWNING_CHANCE) {
-            SpawnListEntry entry = (SpawnListEntry) WeightedRandom.getRandomItem(world.rand, list);
+            SpawnListEntry entry = WeightedRandom.getRandomItem(world.rand, list);
             IEntityLivingData data = null;
             int count = entry.minGroupCount + rand.nextInt(1 + entry.maxGroupCount - entry.minGroupCount);
             int spawnX = x + rand.nextInt(width);
@@ -98,12 +101,11 @@ public final class SpawnerAnimals164 {
                 boolean spawned = false;
 
                 for (int attempt = 0; !spawned && attempt < 4; ++attempt) {
-                    int spawnY = world.getTopSolidOrLiquidBlock(spawnX, spawnZ);
+                    BlockPos pos = world.getTopSolidOrLiquidBlock(new BlockPos(spawnX, 0, spawnZ));
 
-                    if (SpawnerAnimals
-                        .canCreatureTypeSpawnAtLocation(EnumCreatureType.creature, world, spawnX, spawnY, spawnZ)) {
+                    if (SpawnerAnimals.canCreatureTypeSpawnAtLocation(SpawnPlacementType.ON_GROUND, world, pos)) {
                         float posX = (float) spawnX + 0.5F;
-                        float posY = (float) spawnY;
+                        float posY = (float) pos.getY();
                         float posZ = (float) spawnZ + 0.5F;
                         EntityLiving entity;
 
@@ -122,7 +124,7 @@ public final class SpawnerAnimals164 {
                             rand.nextFloat() * 360.0F,
                             0.0F);
                         world.spawnEntityInWorld(entity);
-                        data = entity.onSpawnWithEgg(data);
+                        data = entity.onInitialSpawn(world.getDifficultyForLocation(new BlockPos(entity)), data);
                         spawned = true;
                     }
 

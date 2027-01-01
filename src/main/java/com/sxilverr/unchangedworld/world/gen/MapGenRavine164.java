@@ -2,15 +2,15 @@ package com.sxilverr.unchangedworld.world.gen;
 
 import java.util.Random;
 
-import net.minecraft.block.Block;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkPrimer;
 
 public class MapGenRavine164 extends MapGenCaves164 {
 
     private final float[] widthScale = new float[1024];
 
-    protected void generateRavine(long seed, int chunkX, int chunkZ, Block[] blocks, double x, double y, double z,
+    protected void generateRavine(long seed, int chunkX, int chunkZ, ChunkPrimer primer, double x, double y, double z,
         float radius, float yaw, float pitch, int step, int steps, double heightScale) {
         Random random = new Random(seed);
         double centerX = (double) (chunkX * 16 + 8);
@@ -69,7 +69,7 @@ public class MapGenRavine164 extends MapGenCaves164 {
                     return;
                 }
 
-                if (this.carve(chunkX, chunkZ, blocks, x, y, z, horizontal, vertical) && single) {
+                if (this.carve(chunkX, chunkZ, primer, x, y, z, horizontal, vertical) && single) {
                     break;
                 }
             }
@@ -82,7 +82,7 @@ public class MapGenRavine164 extends MapGenCaves164 {
     }
 
     @Override
-    protected void func_151538_a(World world, int sourceX, int sourceZ, int chunkX, int chunkZ, Block[] blocks) {
+    protected void recursiveGenerate(World world, int sourceX, int sourceZ, int chunkX, int chunkZ, ChunkPrimer primer) {
         if (this.rand.nextInt(50) == 0) {
             double x = (double) (sourceX * 16 + this.rand.nextInt(16));
             double y = (double) (this.rand.nextInt(this.rand.nextInt(40) + 8) + 20);
@@ -90,7 +90,7 @@ public class MapGenRavine164 extends MapGenCaves164 {
             float yaw = this.rand.nextFloat() * (float) Math.PI * 2.0F;
             float pitch = (this.rand.nextFloat() - 0.5F) * 2.0F / 8.0F;
             float radius = (this.rand.nextFloat() * 2.0F + this.rand.nextFloat()) * 2.0F;
-            this.generateRavine(this.rand.nextLong(), chunkX, chunkZ, blocks, x, y, z, radius, yaw, pitch, 0, 0, 3.0D);
+            this.generateRavine(this.rand.nextLong(), chunkX, chunkZ, primer, x, y, z, radius, yaw, pitch, 0, 0, 3.0D);
         }
     }
 }

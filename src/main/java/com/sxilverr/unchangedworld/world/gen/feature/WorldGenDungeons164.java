@@ -1,19 +1,39 @@
 package com.sxilverr.unchangedworld.world.gen.feature;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.tileentity.TileEntityMobSpawner;
+import net.minecraft.util.BlockPos;
 import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.WorldGenDungeons;
-import net.minecraft.world.gen.feature.WorldGenerator;
 
-public class WorldGenDungeons164 extends WorldGenerator {
+import com.sxilverr.unchangedworld.world.World164;
+
+public class WorldGenDungeons164 extends WorldGenerator164 {
 
     private static final String[] MOBS = { "Skeleton", "Zombie", "Zombie", "Spider" };
+    private static final List<WeightedRandomChestContent> LOOT = Arrays.asList(
+        new WeightedRandomChestContent(Items.saddle, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.iron_ingot, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Items.bread, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.wheat, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Items.gunpowder, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Items.string, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Items.bucket, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.golden_apple, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Items.redstone, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Items.record_13, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.record_cat, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.name_tag, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.golden_horse_armor, 0, 1, 1, 2),
+        new WeightedRandomChestContent(Items.iron_horse_armor, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Items.diamond_horse_armor, 0, 1, 1, 1));
 
     @Override
     public boolean generate(World world, Random rand, int x, int y, int z) {
@@ -25,7 +45,7 @@ public class WorldGenDungeons164 extends WorldGenerator {
         for (int cx = x - radiusX - 1; cx <= x + radiusX + 1; ++cx) {
             for (int cy = y - 1; cy <= y + height + 1; ++cy) {
                 for (int cz = z - radiusZ - 1; cz <= z + radiusZ + 1; ++cz) {
-                    Material material = world.getBlock(cx, cy, cz)
+                    Material material = World164.getBlock(world, cx, cy, cz)
                         .getMaterial();
 
                     if (cy == y - 1 && !material.isSolid()) {
@@ -39,8 +59,8 @@ public class WorldGenDungeons164 extends WorldGenerator {
                     if ((cx == x - radiusX - 1 || cx == x + radiusX + 1
                         || cz == z - radiusZ - 1
                         || cz == z + radiusZ + 1) && cy == y
-                        && world.isAirBlock(cx, cy, cz)
-                        && world.isAirBlock(cx, cy + 1, cz)) {
+                        && World164.isAir(world, cx, cy, cz)
+                        && World164.isAir(world, cx, cy + 1, cz)) {
                         ++openings;
                     }
                 }
@@ -59,18 +79,18 @@ public class WorldGenDungeons164 extends WorldGenerator {
                         && cx != x + radiusX + 1
                         && cy != y + height + 1
                         && cz != z + radiusZ + 1) {
-                        world.setBlockToAir(cx, cy, cz);
-                    } else if (cy >= 0 && !world.getBlock(cx, cy - 1, cz)
+                        world.setBlockToAir(new BlockPos(cx, cy, cz));
+                    } else if (cy >= 0 && !World164.getBlock(world, cx, cy - 1, cz)
                         .getMaterial()
                         .isSolid()) {
-                            world.setBlockToAir(cx, cy, cz);
-                        } else if (world.getBlock(cx, cy, cz)
+                            world.setBlockToAir(new BlockPos(cx, cy, cz));
+                        } else if (World164.getBlock(world, cx, cy, cz)
                             .getMaterial()
                             .isSolid()) {
                                 if (cy == y - 1 && rand.nextInt(4) != 0) {
-                                    world.setBlock(cx, cy, cz, Blocks.mossy_cobblestone, 0, 2);
+                                    World164.setBlock(world, cx, cy, cz, Blocks.mossy_cobblestone, 0, 2);
                                 } else {
-                                    world.setBlock(cx, cy, cz, Blocks.cobblestone, 0, 2);
+                                    World164.setBlock(world, cx, cy, cz, Blocks.cobblestone, 0, 2);
                                 }
                             }
                 }
@@ -82,17 +102,20 @@ public class WorldGenDungeons164 extends WorldGenerator {
                 int cx = x + rand.nextInt(radiusX * 2 + 1) - radiusX;
                 int cz = z + rand.nextInt(radiusZ * 2 + 1) - radiusZ;
 
-                if (world.isAirBlock(cx, y, cz)) {
+                if (World164.isAir(world, cx, y, cz)) {
                     int walls = (isSolid(world, cx - 1, y, cz) ? 1 : 0) + (isSolid(world, cx + 1, y, cz) ? 1 : 0)
                         + (isSolid(world, cx, y, cz - 1) ? 1 : 0)
                         + (isSolid(world, cx, y, cz + 1) ? 1 : 0);
 
                     if (walls == 1) {
-                        world.setBlock(cx, y, cz, Blocks.chest, 0, 2);
-                        WeightedRandomChestContent[] items = WeightedRandomChestContent.func_92080_a(
-                            WorldGenDungeons.field_111189_a,
-                            new WeightedRandomChestContent[] { Loot164.enchantedBook(rand) });
-                        TileEntityChest tileChest = (TileEntityChest) world.getTileEntity(cx, y, cz);
+                        BlockPos pos = new BlockPos(cx, y, cz);
+                        world.setBlockState(
+                            pos,
+                            Blocks.chest.correctFacing(world, pos, Blocks.chest.getDefaultState()),
+                            2);
+                        List<WeightedRandomChestContent> items = WeightedRandomChestContent
+                            .func_177629_a(LOOT, Loot164.enchantedBook(rand));
+                        TileEntityChest tileChest = (TileEntityChest) world.getTileEntity(pos);
 
                         if (tileChest != null) {
                             WeightedRandomChestContent.generateChestContents(rand, items, tileChest, 8);
@@ -104,11 +127,11 @@ public class WorldGenDungeons164 extends WorldGenerator {
             }
         }
 
-        world.setBlock(x, y, z, Blocks.mob_spawner, 0, 2);
-        TileEntityMobSpawner spawner = (TileEntityMobSpawner) world.getTileEntity(x, y, z);
+        World164.setBlock(world, x, y, z, Blocks.mob_spawner, 0, 2);
+        TileEntityMobSpawner spawner = (TileEntityMobSpawner) world.getTileEntity(new BlockPos(x, y, z));
 
         if (spawner != null) {
-            spawner.func_145881_a()
+            spawner.getSpawnerBaseLogic()
                 .setEntityName(MOBS[rand.nextInt(4)]);
         }
 
@@ -116,7 +139,7 @@ public class WorldGenDungeons164 extends WorldGenerator {
     }
 
     private static boolean isSolid(World world, int x, int y, int z) {
-        return world.getBlock(x, y, z)
+        return World164.getBlock(world, x, y, z)
             .getMaterial()
             .isSolid();
     }

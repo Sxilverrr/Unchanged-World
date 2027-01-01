@@ -19,10 +19,10 @@ public final class IntegratedConfig164 {
     private static final String NEW_WEIGHT = WEIGHT + " Needs newBiomes.";
     private static final String ZONE_WEIGHT = "Higher values will make the zone more common. A value of 0 will disable the zone.";
     private static final String V164 = "1.6.4";
-    private static final String V1710 = "1.7.10";
-    private static final String[] VERSIONS = { V164, V1710 };
+    private static final String V189 = "1.8.9";
+    private static final String[] VERSIONS = { V164, V189 };
     private static final String[] OLD_VERSIONS = { V164, "1.1", "Beta 1.8" };
-    private static final String[] BIOME_LAYOUTS = { V164, V1710, "1.1", "Beta 1.8" };
+    private static final String[] BIOME_LAYOUTS = { V164, V189, "1.1", "Beta 1.8" };
     private static final String[] ZONES = { "warm", "temperate", "cool", "cold" };
     private static final String[] BIOME_SIZES = { "0.5x", "1x (Vanilla)", "2x", "4x (Large Biomes)", "8x" };
 
@@ -50,20 +50,20 @@ public final class IntegratedConfig164 {
         config.setCategoryComment(BIOMES, "Options for the 1.6.4, 1.1 and Beta 1.8 biome layouts.");
         config.setCategoryComment(WEIGHTS, "How common each vanilla biome is.");
         config.setCategoryComment(ZONE_WEIGHTS, "How common each climate zone is. Needs climateZones.");
-        config.setCategoryComment(SURFACE, "1.7.10 surface details, used with 1.6.4 surface rules.");
-        config.setCategoryComment(DECORATION, "1.7.10 plants added to the 1.6.4 biomes.");
-        config.setCategoryComment(TREES, "1.7.10 tree selection for the 1.6.4 biomes.");
+        config.setCategoryComment(SURFACE, "1.8.9 surface details, used with 1.6.4 surface rules.");
+        config.setCategoryComment(DECORATION, "1.8.9 plants added to the 1.6.4 biomes.");
+        config.setCategoryComment(TREES, "1.8.9 tree selection for the 1.6.4 biomes.");
 
         String layout = config.getString("biomeLayout", CATEGORY, V164, "Biome layout.", BIOME_LAYOUTS);
-        loaded.layout1710 = V1710.equals(layout);
+        loaded.layout189 = V189.equals(layout);
         loaded.biomeLayout = Math.max(
             0,
             Arrays.asList(OLD_VERSIONS)
                 .indexOf(layout));
-        loaded.terrain1710 = is1710(
+        loaded.terrain189 = is189(
             CATEGORY,
             "terrain",
-            "Terrain generator. With 1.7.10, only the biome and lighting options will apply.");
+            "Terrain generator. With 1.8.9, only the biome and lighting options will apply.");
         loaded.biomeHeights = Math.max(
             0,
             Arrays.asList(OLD_VERSIONS)
@@ -71,22 +71,22 @@ public final class IntegratedConfig164 {
                     config
                         .getString("biomeHeights", CATEGORY, V164, "Biome heights for 1.6.4 terrain.", OLD_VERSIONS)));
         loaded.amplified = config.getBoolean("amplified", CATEGORY, false, "Amplified terrain. Needs 1.6.4 terrain.");
-        loaded.caves1710 = is1710(CATEGORY, "caves", "Caves.");
-        loaded.ravines1710 = is1710(CATEGORY, "ravines", "Ravines.");
-        loaded.lighting1710 = is1710(CATEGORY, "lighting", "Chunk lighting rules.");
-        loaded.climate1710 = is1710(
+        loaded.caves189 = is189(CATEGORY, "caves", "Caves.");
+        loaded.ravines189 = is189(CATEGORY, "ravines", "Ravines.");
+        loaded.lighting189 = is189(CATEGORY, "lighting", "Chunk lighting rules.");
+        loaded.climate189 = is189(
             CATEGORY,
             "climate",
-            "Temperatures, snow and ice. 1.7.10 gets colder with height and has no snowy taiga.");
-        loaded.surfaceRules1710 = is1710(
+            "Temperatures, snow and ice. 1.8.9 gets colder with height and has no snowy taiga.");
+        loaded.surfaceRules189 = is189(
             CATEGORY,
             "surfaceRules",
-            "Surface blocks. 1.7.10 has gravel sea floors, deeper sandstone and stone patches on extreme hills.");
-        loaded.animals1710 = is1710(CATEGORY, "animalSpawns", "Animal spawn lists.");
-        loaded.dungeons1710 = is1710(CATEGORY, "dungeons", "Dungeon mobs and loot.");
-        loaded.mineshafts1710 = is1710(CATEGORY, "mineshafts", "Mineshaft frequency. 1.6.4 is more common.");
-        loaded.strongholdBiomes1710 = is1710(CATEGORY, "strongholdBiomes", "Biomes that can hold strongholds.");
-        loaded.chestBooks1710 = is1710(CATEGORY, "chestBooks", "Enchanted books in generated chests.");
+            "Surface blocks. 1.8.9 has gravel sea floors, deeper sandstone and stone patches on extreme hills.");
+        loaded.animals189 = is189(CATEGORY, "animalSpawns", "Animal spawn lists.");
+        loaded.dungeons189 = is189(CATEGORY, "dungeons", "Dungeon mobs and loot.");
+        loaded.mineshafts189 = is189(CATEGORY, "mineshafts", "Mineshaft frequency. 1.6.4 is more common.");
+        loaded.strongholdBiomes189 = is189(CATEGORY, "strongholdBiomes", "Biomes that can hold strongholds.");
+        loaded.chestBooks189 = is189(CATEGORY, "chestBooks", "Enchanted books in generated chests.");
 
         boolean largeBiomes = config.hasKey(BIOMES, "largeBiomes") && config.getCategory(BIOMES)
             .remove("largeBiomes")
@@ -117,9 +117,11 @@ public final class IntegratedConfig164 {
             "newBiomes",
             BIOMES,
             false,
-            "1.7.10 biomes such as savanna, mesa, birch forest, deep oceans, etc. 1.6.4 layout only.");
+            "1.8.9 biomes such as savanna, mesa, birch forest, deep oceans, etc. 1.6.4 layout only.");
         loaded.deepOceanIslands = config
             .getBoolean("deepOceanIslands", BIOMES, true, "Tiny islands inside deep oceans. Needs newBiomes.");
+        loaded.oceanMonuments = config
+            .getBoolean("oceanMonuments", BIOMES, true, "Ocean monuments in deep oceans. Needs newBiomes.");
 
         weight(loaded, "desert", BiomeGenBase.desert, WEIGHT);
         weight(loaded, "forest", BiomeGenBase.forest, WEIGHT);
@@ -145,9 +147,11 @@ public final class IntegratedConfig164 {
         loaded.deepSandstone = config.getBoolean("deepSandstone", SURFACE, false, "Deeper sandstone under sand.");
         loaded.hillsStonePatches = config
             .getBoolean("hillsStonePatches", SURFACE, false, "Bare stone patches on extreme hills.");
+        loaded.stoneVariants = config
+            .getBoolean("stoneVariants", SURFACE, false, "Granite, diorite and andesite underground.");
 
-        loaded.flowers1710 = config
-            .getBoolean("flowers", DECORATION, true, "1.7.10 flowers: tulips, orchids, daisies and poppies.");
+        loaded.flowers189 = config
+            .getBoolean("flowers", DECORATION, true, "1.8.9 flowers: tulips, orchids, daisies and poppies.");
         boolean plainsDoubleGrass = !config.hasKey(DECORATION, "plainsDoubleGrass") || config.getCategory(DECORATION)
             .remove("plainsDoubleGrass")
             .getBoolean(true);
@@ -165,15 +169,15 @@ public final class IntegratedConfig164 {
         loaded.gravelPatches = config.getBoolean("gravelPatches", DECORATION, true, "Gravel patches on shores.");
         loaded.jungleVines = config.getBoolean("jungleVines", DECORATION, true, "Extra vines in jungles.");
 
-        loaded.forestTrees1710 = config.getBoolean("forest", TREES, false, "1.7.10 forest trees: no big oaks.");
-        loaded.hillsTrees1710 = config.getBoolean(
+        loaded.forestTrees189 = config.getBoolean("forest", TREES, false, "1.8.9 forest trees: no big oaks.");
+        loaded.hillsTrees189 = config.getBoolean(
             "hills",
             TREES,
             false,
-            "1.7.10 extreme hills trees: mostly spruce, and trees on the hill edges.");
-        loaded.snowTrees1710 = config
+            "1.8.9 extreme hills trees: mostly spruce, and trees on the hill edges.");
+        loaded.snowTrees189 = config
             .getBoolean("snow", TREES, false, "Spruce instead of oak in ice plains and ice mountains.");
-        loaded.jungleTrees1710 = config.getBoolean("jungle", TREES, false, "1.7.10 jungle trees.");
+        loaded.jungleTrees189 = config.getBoolean("jungle", TREES, false, "1.8.9 jungle trees.");
 
         if (config.hasChanged()) {
             config.save();
@@ -187,7 +191,7 @@ public final class IntegratedConfig164 {
             .put(biome.biomeID, config.getInt(name, WEIGHTS, Settings164.DEFAULT_BIOME_WEIGHT, 0, 1000, comment));
     }
 
-    private static boolean is1710(String category, String name, String comment) {
-        return V1710.equals(config.getString(name, category, V164, comment, VERSIONS));
+    private static boolean is189(String category, String name, String comment) {
+        return V189.equals(config.getString(name, category, V164, comment, VERSIONS));
     }
 }

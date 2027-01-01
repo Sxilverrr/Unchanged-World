@@ -24,8 +24,10 @@ public final class Loot164 {
             List<Enchantment> list = new ArrayList<Enchantment>();
 
             for (int id : BOOK_ENCHANTMENT_IDS) {
-                if (Enchantment.enchantmentsList[id] != null) {
-                    list.add(Enchantment.enchantmentsList[id]);
+                Enchantment enchantment = Enchantment.getEnchantmentById(id);
+
+                if (enchantment != null) {
+                    list.add(enchantment);
                 }
             }
 

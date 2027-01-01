@@ -25,8 +25,8 @@ public abstract class ItemMixin {
             cir.setReturnValue(
                 Loot164.enchantedBook(
                     rand,
-                    original.theMinimumChanceToGenerateItem,
-                    original.theMaximumChanceToGenerateItem,
+                    original.minStackSize,
+                    original.maxStackSize,
                     original.itemWeight));
         }
     }

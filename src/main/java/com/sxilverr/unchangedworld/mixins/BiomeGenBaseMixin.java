@@ -1,5 +1,6 @@
 package com.sxilverr.unchangedworld.mixins;
 
+import net.minecraft.util.BlockPos;
 import net.minecraft.world.biome.BiomeGenBase;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,14 +14,14 @@ import com.sxilverr.unchangedworld.world.biome.Biome164;
 @Mixin(BiomeGenBase.class)
 public abstract class BiomeGenBaseMixin {
 
-    @Inject(method = "getFloatTemperature(III)F", at = @At("HEAD"), cancellable = true)
-    private void unchangedworld$flatTemperatureLike164(int x, int y, int z, CallbackInfoReturnable<Float> cir) {
+    @Inject(method = "getFloatTemperature", at = @At("HEAD"), cancellable = true)
+    private void unchangedworld$flatTemperatureLike164(BlockPos pos, CallbackInfoReturnable<Float> cir) {
         if (WorldTypeDefault164.current) {
             cir.setReturnValue(Biome164.get((BiomeGenBase) (Object) this).temperature);
         }
     }
 
-    @Inject(method = "func_150559_j()Z", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "isSnowyBiome", at = @At("HEAD"), cancellable = true)
     private void unchangedworld$snowFlagLike164(CallbackInfoReturnable<Boolean> cir) {
         Biome164 values = Biome164.find((BiomeGenBase) (Object) this);
 

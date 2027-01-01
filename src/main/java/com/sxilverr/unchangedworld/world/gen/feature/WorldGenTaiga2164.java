@@ -5,9 +5,10 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.WorldGenerator;
 
-public class WorldGenTaiga2164 extends WorldGenerator {
+import com.sxilverr.unchangedworld.world.World164;
+
+public class WorldGenTaiga2164 extends WorldGenerator164 {
 
     @Override
     public boolean generate(World world, Random rand, int x, int y, int z) {
@@ -30,7 +31,7 @@ public class WorldGenTaiga2164 extends WorldGenerator {
                 for (int cx = x - radius; cx <= x + radius && canGrow; ++cx) {
                     for (int cz = z - radius; cz <= z + radius && canGrow; ++cz) {
                         if (cy >= 0 && cy < 256) {
-                            Block block = world.getBlock(cx, cy, cz);
+                            Block block = World164.getBlock(world, cx, cy, cz);
 
                             if (block != Blocks.air && block != Blocks.leaves) {
                                 canGrow = false;
@@ -46,7 +47,7 @@ public class WorldGenTaiga2164 extends WorldGenerator {
                 return false;
             }
 
-            Block soil = world.getBlock(x, y - 1, z);
+            Block soil = World164.getBlock(world, x, y - 1, z);
 
             if ((soil == Blocks.grass || soil == Blocks.dirt) && y < 256 - height - 1) {
                 this.setBlockAndNotifyAdequately(world, x, y - 1, z, Blocks.dirt, 0);
@@ -64,8 +65,8 @@ public class WorldGenTaiga2164 extends WorldGenerator {
                             int dz = cz - z;
 
                             if ((Math.abs(dx) != radius || Math.abs(dz) != radius || radius <= 0)
-                                && !world.getBlock(cx, cy, cz)
-                                    .func_149730_j()) {
+                                && !World164.getBlock(world, cx, cy, cz)
+                                    .isFullBlock()) {
                                 this.setBlockAndNotifyAdequately(world, cx, cy, cz, Blocks.leaves, 1);
                             }
                         }
@@ -87,7 +88,7 @@ public class WorldGenTaiga2164 extends WorldGenerator {
                 int trunkCut = rand.nextInt(3);
 
                 for (int cy = 0; cy < height - trunkCut; ++cy) {
-                    Block block = world.getBlock(x, y + cy, z);
+                    Block block = World164.getBlock(world, x, y + cy, z);
 
                     if (block == Blocks.air || block == Blocks.leaves) {
                         this.setBlockAndNotifyAdequately(world, x, y + cy, z, Blocks.log, 1);

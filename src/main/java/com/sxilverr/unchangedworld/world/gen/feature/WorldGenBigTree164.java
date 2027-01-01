@@ -6,9 +6,10 @@ import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.WorldGenerator;
 
-public class WorldGenBigTree164 extends WorldGenerator {
+import com.sxilverr.unchangedworld.world.World164;
+
+public class WorldGenBigTree164 extends WorldGenerator164 {
 
     private static final byte[] OTHER_COORD_PAIRS = { (byte) 2, (byte) 0, (byte) 0, (byte) 1, (byte) 2, (byte) 1 };
     private static final int LEAF_DISTANCE_LIMIT = 5;
@@ -113,7 +114,7 @@ public class WorldGenBigTree164 extends WorldGenerator {
                     ++b;
                 } else {
                     pos[axisB] = center[axisB] + b;
-                    Block existing = this.worldObj.getBlock(pos[0], pos[1], pos[2]);
+                    Block existing = World164.getBlock(this.worldObj, pos[0], pos[1], pos[2]);
 
                     if (existing != Blocks.air && existing != Blocks.leaves) {
                         ++b;
@@ -292,7 +293,7 @@ public class WorldGenBigTree164 extends WorldGenerator {
             pos[major] = from[major] + i;
             pos[axisA] = MathHelper.floor_double((double) from[axisA] + (double) i * slopeA);
             pos[axisB] = MathHelper.floor_double((double) from[axisB] + (double) i * slopeB);
-            Block block = this.worldObj.getBlock(pos[0], pos[1], pos[2]);
+            Block block = World164.getBlock(this.worldObj, pos[0], pos[1], pos[2]);
 
             if (block != Blocks.air && block != Blocks.leaves) {
                 break;
@@ -305,7 +306,7 @@ public class WorldGenBigTree164 extends WorldGenerator {
     private boolean validTreeLocation() {
         int[] from = { this.basePos[0], this.basePos[1], this.basePos[2] };
         int[] to = { this.basePos[0], this.basePos[1] + this.heightLimit - 1, this.basePos[2] };
-        Block soil = this.worldObj.getBlock(this.basePos[0], this.basePos[1] - 1, this.basePos[2]);
+        Block soil = World164.getBlock(this.worldObj, this.basePos[0], this.basePos[1] - 1, this.basePos[2]);
 
         if (soil != Blocks.grass && soil != Blocks.dirt) {
             return false;

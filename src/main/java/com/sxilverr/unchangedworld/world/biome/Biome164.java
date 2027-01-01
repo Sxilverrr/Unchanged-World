@@ -1,6 +1,7 @@
 package com.sxilverr.unchangedworld.world.biome;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.biome.BiomeGenBase;
 
@@ -9,7 +10,13 @@ public final class Biome164 {
     private static final Biome164[] TABLE = new Biome164[BiomeGenBase.getBiomeGenArray().length];
     private static final Biome164[] DERIVED = new Biome164[TABLE.length];
     private static final Biome164[][] HEIGHTS = { TABLE, null, null };
-    private static final Biome164 DEFAULT = new Biome164(0.1F, 0.3F, 0.5F, Blocks.grass, Blocks.dirt, false);
+    private static final Biome164 DEFAULT = new Biome164(
+        0.1F,
+        0.3F,
+        0.5F,
+        Blocks.grass.getDefaultState(),
+        Blocks.dirt.getDefaultState(),
+        false);
 
     static {
         put(BiomeGenBase.ocean, -1.0F, 0.4F, 0.5F, Blocks.grass, Blocks.dirt, false);
@@ -54,12 +61,12 @@ public final class Biome164 {
     public final float minHeight;
     public final float maxHeight;
     public final float temperature;
-    public final Block topBlock;
-    public final Block fillerBlock;
+    public final IBlockState topBlock;
+    public final IBlockState fillerBlock;
     public final boolean enableSnow;
 
-    private Biome164(float minHeight, float maxHeight, float temperature, Block topBlock, Block fillerBlock,
-        boolean enableSnow) {
+    private Biome164(float minHeight, float maxHeight, float temperature, IBlockState topBlock,
+        IBlockState fillerBlock, boolean enableSnow) {
         this.minHeight = minHeight;
         this.maxHeight = maxHeight;
         this.temperature = temperature;
@@ -70,7 +77,13 @@ public final class Biome164 {
 
     private static void put(BiomeGenBase biome, float minHeight, float maxHeight, float temperature, Block topBlock,
         Block fillerBlock, boolean enableSnow) {
-        TABLE[biome.biomeID] = new Biome164(minHeight, maxHeight, temperature, topBlock, fillerBlock, enableSnow);
+        TABLE[biome.biomeID] = new Biome164(
+            minHeight,
+            maxHeight,
+            temperature,
+            topBlock.getDefaultState(),
+            fillerBlock.getDefaultState(),
+            enableSnow);
     }
 
     private static void heights(int version, BiomeGenBase biome, float minHeight, float maxHeight) {
@@ -103,9 +116,10 @@ public final class Biome164 {
         }
 
         if (DERIVED[biome.biomeID] == null) {
+            BiomeGenBase.Height height = ModdedBiomes164.height(biome);
             DERIVED[biome.biomeID] = new Biome164(
-                biome.rootHeight,
-                biome.heightVariation * 2.0F + 0.1F / 0.9F,
+                height.rootHeight,
+                height.variation * 2.0F + 0.1F / 0.9F,
                 biome.temperature,
                 biome.topBlock,
                 biome.fillerBlock,

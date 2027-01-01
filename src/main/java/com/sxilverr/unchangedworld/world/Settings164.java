@@ -7,24 +7,24 @@ public final class Settings164 {
 
     public static final int DEFAULT_BIOME_WEIGHT = 10;
 
-    public boolean layout1710;
+    public boolean layout189;
     public int biomeLayout;
-    public boolean terrain1710;
+    public boolean terrain189;
     public int biomeHeights;
     public boolean amplified;
-    public boolean caves1710;
-    public boolean ravines1710;
-    public boolean lighting1710;
-    public boolean climate1710;
-    public boolean surfaceRules1710;
+    public boolean caves189;
+    public boolean ravines189;
+    public boolean lighting189;
+    public boolean climate189;
+    public boolean surfaceRules189;
     public boolean gravelOceanFloor;
     public boolean deepSandstone;
     public boolean hillsStonePatches;
-    public boolean animals1710;
-    public boolean dungeons1710;
-    public boolean mineshafts1710;
-    public boolean strongholdBiomes1710;
-    public boolean chestBooks1710;
+    public boolean animals189;
+    public boolean dungeons189;
+    public boolean mineshafts189;
+    public boolean strongholdBiomes189;
+    public boolean chestBooks189;
     public int biomeSize = 4;
     public boolean moddedBiomes = true;
     public int vanillaBiomeWeight = 10;
@@ -34,7 +34,9 @@ public final class Settings164 {
         DEFAULT_BIOME_WEIGHT };
     public boolean newBiomes;
     public boolean deepOceanIslands = true;
-    public boolean flowers1710;
+    public boolean oceanMonuments;
+    public boolean stoneVariants;
+    public boolean flowers189;
     public boolean doubleTallGrass = true;
     public boolean forestDoublePlants;
     public boolean taigaLargeFerns;
@@ -45,10 +47,10 @@ public final class Settings164 {
     public boolean jungleMelons;
     public boolean gravelPatches;
     public boolean jungleVines = true;
-    public boolean forestTrees1710;
-    public boolean hillsTrees1710;
-    public boolean snowTrees1710;
-    public boolean jungleTrees1710;
+    public boolean forestTrees189;
+    public boolean hillsTrees189;
+    public boolean snowTrees189;
+    public boolean jungleTrees189;
 
     public int height() {
         return this.amplified ? 256 : 128;

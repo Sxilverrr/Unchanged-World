@@ -1,5 +1,6 @@
 package com.sxilverr.unchangedworld.mixins;
 
+import java.util.List;
 import java.util.Random;
 
 import net.minecraft.item.ItemStack;
@@ -18,16 +19,16 @@ import com.sxilverr.unchangedworld.world.gen.Generation164;
 public abstract class WeightedRandomChestContentMixin {
 
     @Inject(method = "generateDispenserContents", at = @At("HEAD"), cancellable = true)
-    private static void unchangedworld$generateDispenserContentsLike164(Random rand, WeightedRandomChestContent[] items,
+    private static void unchangedworld$generateDispenserContentsLike164(Random rand, List<WeightedRandomChestContent> items,
         TileEntityDispenser dispenser, int count, CallbackInfo ci) {
         if (!Generation164.isActive()) {
             return;
         }
 
         for (int i = 0; i < count; ++i) {
-            WeightedRandomChestContent content = (WeightedRandomChestContent) WeightedRandom.getRandomItem(rand, items);
-            int amount = content.theMinimumChanceToGenerateItem
-                + rand.nextInt(content.theMaximumChanceToGenerateItem - content.theMinimumChanceToGenerateItem + 1);
+            WeightedRandomChestContent content = WeightedRandom.getRandomItem(rand, items);
+            int amount = content.minStackSize
+                + rand.nextInt(content.maxStackSize - content.minStackSize + 1);
 
             if (content.theItemId.getMaxStackSize() >= amount) {
                 ItemStack stack = content.theItemId.copy();

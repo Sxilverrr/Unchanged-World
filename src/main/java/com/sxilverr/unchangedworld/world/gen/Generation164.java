@@ -14,7 +14,7 @@ public final class Generation164 {
 
     public static boolean isBooks164() {
         Settings164 settings = SETTINGS.get();
-        return settings != null && !settings.chestBooks1710;
+        return settings != null && !settings.chestBooks189;
     }
 
     public static boolean noDoubleTallGrass() {
@@ -22,11 +22,9 @@ public final class Generation164 {
         return settings != null && !settings.doubleTallGrass;
     }
 
-    public static void begin(Settings164 settings) {
+    public static Settings164 swap(Settings164 settings) {
+        Settings164 previous = SETTINGS.get();
         SETTINGS.set(settings);
-    }
-
-    public static void end() {
-        SETTINGS.remove();
+        return previous;
     }
 }

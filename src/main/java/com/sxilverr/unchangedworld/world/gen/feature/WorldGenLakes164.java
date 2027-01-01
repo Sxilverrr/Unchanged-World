@@ -5,14 +5,15 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.init.Blocks;
+import net.minecraft.util.BlockPos;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.WorldGenerator;
 
+import com.sxilverr.unchangedworld.world.World164;
 import com.sxilverr.unchangedworld.world.biome.Biome164;
 import com.sxilverr.unchangedworld.world.biome.Climate164;
 
-public class WorldGenLakes164 extends WorldGenerator {
+public class WorldGenLakes164 extends WorldGenerator164 {
 
     private final Block block;
 
@@ -25,7 +26,7 @@ public class WorldGenLakes164 extends WorldGenerator {
         x -= 8;
         z -= 8;
 
-        while (y > 5 && world.isAirBlock(x, y, z)) {
+        while (y > 5 && World164.isAir(world, x, y, z)) {
             --y;
         }
 
@@ -64,14 +65,14 @@ public class WorldGenLakes164 extends WorldGenerator {
             for (int dz = 0; dz < 16; ++dz) {
                 for (int dy = 0; dy < 8; ++dy) {
                     if (isEdge(shape, dx, dy, dz)) {
-                        Material material = world.getBlock(x + dx, y + dy, z + dz)
+                        Material material = World164.getBlock(world, x + dx, y + dy, z + dz)
                             .getMaterial();
 
                         if (dy >= 4 && material.isLiquid()) {
                             return false;
                         }
 
-                        if (dy < 4 && !material.isSolid() && world.getBlock(x + dx, y + dy, z + dz) != this.block) {
+                        if (dy < 4 && !material.isSolid() && World164.getBlock(world, x + dx, y + dy, z + dz) != this.block) {
                             return false;
                         }
                     }
@@ -83,7 +84,7 @@ public class WorldGenLakes164 extends WorldGenerator {
             for (int dz = 0; dz < 16; ++dz) {
                 for (int dy = 0; dy < 8; ++dy) {
                     if (shape[(dx * 16 + dz) * 8 + dy]) {
-                        world.setBlock(x + dx, y + dy, z + dz, dy >= 4 ? Blocks.air : this.block, 0, 2);
+                        World164.setBlock(world, x + dx, y + dy, z + dz, dy >= 4 ? Blocks.air : this.block, 0, 2);
                     }
                 }
             }
@@ -92,10 +93,10 @@ public class WorldGenLakes164 extends WorldGenerator {
         for (int dx = 0; dx < 16; ++dx) {
             for (int dz = 0; dz < 16; ++dz) {
                 for (int dy = 4; dy < 8; ++dy) {
-                    if (shape[(dx * 16 + dz) * 8 + dy] && world.getBlock(x + dx, y + dy - 1, z + dz) == Blocks.dirt
-                        && world.getSavedLightValue(EnumSkyBlock.Sky, x + dx, y + dy, z + dz) > 0) {
-                        Block top = Biome164.get(world.getBiomeGenForCoords(x + dx, z + dz)).topBlock;
-                        world.setBlock(x + dx, y + dy - 1, z + dz, top == Blocks.mycelium ? top : Blocks.grass, 0, 2);
+                    if (shape[(dx * 16 + dz) * 8 + dy] && World164.getBlock(world, x + dx, y + dy - 1, z + dz) == Blocks.dirt
+                        && World164.getLight(world, EnumSkyBlock.SKY, x + dx, y + dy, z + dz) > 0) {
+                        Block top = Biome164.get(World164.getBiome(world, x + dx, z + dz)).topBlock.getBlock();
+                        World164.setBlock(world, x + dx, y + dy - 1, z + dz, top == Blocks.mycelium ? top : Blocks.grass, 0, 2);
                     }
                 }
             }
@@ -106,10 +107,10 @@ public class WorldGenLakes164 extends WorldGenerator {
                 for (int dz = 0; dz < 16; ++dz) {
                     for (int dy = 0; dy < 8; ++dy) {
                         if (isEdge(shape, dx, dy, dz) && (dy < 4 || rand.nextInt(2) != 0)
-                            && world.getBlock(x + dx, y + dy, z + dz)
+                            && World164.getBlock(world, x + dx, y + dy, z + dz)
                                 .getMaterial()
                                 .isSolid()) {
-                            world.setBlock(x + dx, y + dy, z + dz, Blocks.stone, 0, 2);
+                            World164.setBlock(world, x + dx, y + dy, z + dz, Blocks.stone, 0, 2);
                         }
                     }
                 }
@@ -119,8 +120,8 @@ public class WorldGenLakes164 extends WorldGenerator {
         if (this.block.getMaterial() == Material.water) {
             for (int dx = 0; dx < 16; ++dx) {
                 for (int dz = 0; dz < 16; ++dz) {
-                    if (Climate164.canBlockFreeze(world, x + dx, y + 4, z + dz)) {
-                        world.setBlock(x + dx, y + 4, z + dz, Blocks.ice, 0, 2);
+                    if (Climate164.canBlockFreeze(world, new BlockPos(x + dx, y + 4, z + dz))) {
+                        World164.setBlock(world, x + dx, y + 4, z + dz, Blocks.ice, 0, 2);
                     }
                 }
             }

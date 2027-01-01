@@ -6,13 +6,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import net.minecraft.world.WorldType;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeManager;
 import net.minecraftforge.common.BiomeManager.BiomeEntry;
 import net.minecraftforge.common.BiomeManager.BiomeType;
 
+import net.minecraftforge.fml.common.Loader;
+
 public final class ModdedBiomes164 {
 
+    private static final boolean BIOMES_O_PLENTY = Loader.isModLoaded("BiomesOPlenty");
     private static final int VANILLA_IDS = 40;
     private static final int MUTATION_OFFSET = 128;
     private static final int[] MUTATED_VANILLA = { 1, 2, 3, 4, 5, 6, 12, 21, 23, 27, 28, 29, 30, 32, 34, 35, 36, 37, 38,
@@ -54,12 +58,10 @@ public final class ModdedBiomes164 {
             add(weights, BiomeManager.getBiomes(type));
         }
 
-        for (BiomeType type : types) {
-            add(weights, BiomesOPlenty164.overworldBiomes(type.ordinal()));
-        }
-
-        for (BiomeType type : types) {
-            add(weights, Highlands164.biomes(type));
+        if (BIOMES_O_PLENTY) {
+            for (BiomeType type : types) {
+                add(weights, BiomesOPlenty164.biomes(type));
+            }
         }
 
         return weights;
@@ -72,19 +74,6 @@ public final class ModdedBiomes164 {
         for (BiomeGenBase biome : snowyWeights().keySet()) {
             if (!biomes.contains(biome)) {
                 biomes.add(biome);
-            }
-        }
-
-        for (int i = 0, parents = biomes.size(); i < parents; ++i) {
-            int id = biomes.get(i).biomeID;
-            List<BiomeEntry> children = new ArrayList<BiomeEntry>(BiomesOPlenty164.subBiomes(id));
-            children.addAll(Highlands164.subBiomes(id));
-            children.addAll(Highlands164.hills(id));
-
-            for (BiomeEntry entry : children) {
-                if (entry != null && isModded(entry.biome) && !biomes.contains(entry.biome)) {
-                    biomes.add(entry.biome);
-                }
             }
         }
 
@@ -101,6 +90,23 @@ public final class ModdedBiomes164 {
         }
 
         return modded;
+    }
+
+    static BiomeGenBase.Height height(BiomeGenBase biome) {
+        BiomeGenBase.Height height = BIOMES_O_PLENTY ? BiomesOPlenty164.height(biome) : null;
+        return height != null ? height : new BiomeGenBase.Height(biome.minHeight, biome.maxHeight);
+    }
+
+    public static int river(int biomeId, int river) {
+        return BIOMES_O_PLENTY ? BiomesOPlenty164.river(BiomeGenBase.getBiome(biomeId), river) : river;
+    }
+
+    public static int beach(int biomeId, int beach) {
+        return BIOMES_O_PLENTY ? BiomesOPlenty164.beach(BiomeGenBase.getBiome(biomeId), beach) : beach;
+    }
+
+    public static boolean excludeBiomesOPlenty(WorldType type, boolean exclude) {
+        return BIOMES_O_PLENTY && BiomesOPlenty164.exclude(type, exclude);
     }
 
     private static void add(Map<BiomeGenBase, Integer> weights, Collection<BiomeEntry> entries) {

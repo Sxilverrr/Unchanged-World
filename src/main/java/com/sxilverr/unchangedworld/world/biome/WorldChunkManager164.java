@@ -5,7 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
-import net.minecraft.world.ChunkPosition;
+import net.minecraft.util.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeCache;
 import net.minecraft.world.biome.BiomeGenBase;
@@ -16,7 +16,7 @@ import net.minecraft.world.gen.layer.IntCache;
 import com.sxilverr.unchangedworld.world.Settings164;
 import com.sxilverr.unchangedworld.world.gen.layer.GenLayer164;
 
-import cpw.mods.fml.common.Loader;
+import net.minecraftforge.fml.common.Loader;
 
 public class WorldChunkManager164 extends WorldChunkManager {
 
@@ -27,13 +27,11 @@ public class WorldChunkManager164 extends WorldChunkManager {
 
     public WorldChunkManager164(World world, Settings164 settings) {
         GenLayer[] layers = GenLayer164.initializeAllBiomeGenerators(world.getSeed(), settings);
-        if (Loader.isModLoaded("climatecontrol")) {
-            layers = this.getModdedBiomeGenerators(
-                world.getWorldInfo()
-                    .getTerrainType(),
-                world.getSeed(),
-                layers);
+
+        if (Loader.isModLoaded("geographicraft")) {
+            layers = this.getModdedBiomeGenerators(world.getWorldType(), world.getSeed(), layers);
         }
+
         this.genBiomes = layers[0];
         this.biomeIndexLayer = layers[1];
         this.biomeCache = new BiomeCache(this);
@@ -59,8 +57,8 @@ public class WorldChunkManager164 extends WorldChunkManager {
     }
 
     @Override
-    public BiomeGenBase getBiomeGenAt(int x, int z) {
-        return this.biomeCache.getBiomeGenAt(x, z);
+    public BiomeGenBase getBiomeGenerator(BlockPos pos, BiomeGenBase fallback) {
+        return this.biomeCache.func_180284_a(pos.getX(), pos.getZ(), fallback);
     }
 
     @Override
@@ -152,7 +150,7 @@ public class WorldChunkManager164 extends WorldChunkManager {
     }
 
     @Override
-    public ChunkPosition findBiomePosition(int x, int z, int radius, List<BiomeGenBase> allowed, Random random) {
+    public BlockPos findBiomePosition(int x, int z, int radius, List<BiomeGenBase> allowed, Random random) {
         IntCache.resetIntCache();
         int minX = x - radius >> 2;
         int minZ = z - radius >> 2;
@@ -161,7 +159,7 @@ public class WorldChunkManager164 extends WorldChunkManager {
         int width = maxX - minX + 1;
         int length = maxZ - minZ + 1;
         int[] ints = this.genBiomes.getInts(minX, minZ, width, length);
-        ChunkPosition position = null;
+        BlockPos position = null;
         int found = 0;
 
         for (int i = 0; i < width * length; ++i) {
@@ -170,7 +168,7 @@ public class WorldChunkManager164 extends WorldChunkManager {
             BiomeGenBase biome = BiomeGenBase.getBiome(ints[i]);
 
             if (allowed.contains(biome) && (position == null || random.nextInt(found + 1) == 0)) {
-                position = new ChunkPosition(blockX, 0, blockZ);
+                position = new BlockPos(blockX, 0, blockZ);
                 ++found;
             }
         }

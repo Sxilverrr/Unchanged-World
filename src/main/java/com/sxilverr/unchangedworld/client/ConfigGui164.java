@@ -8,8 +8,8 @@ import net.minecraftforge.common.config.ConfigElement;
 import com.sxilverr.unchangedworld.UnchangedWorld;
 import com.sxilverr.unchangedworld.world.IntegratedConfig164;
 
-import cpw.mods.fml.client.config.GuiConfig;
-import cpw.mods.fml.client.config.IConfigElement;
+import net.minecraftforge.fml.client.config.GuiConfig;
+import net.minecraftforge.fml.client.config.IConfigElement;
 
 public class ConfigGui164 extends GuiConfig {
 

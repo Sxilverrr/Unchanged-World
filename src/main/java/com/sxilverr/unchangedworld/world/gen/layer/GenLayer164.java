@@ -1,17 +1,11 @@
 package com.sxilverr.unchangedworld.world.gen.layer;
 
-import java.util.List;
-import java.util.function.IntFunction;
-
-import net.minecraft.util.WeightedRandom;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.gen.layer.GenLayer;
 import net.minecraft.world.gen.layer.IntCache;
-import net.minecraftforge.common.BiomeManager.BiomeEntry;
 
 import com.sxilverr.unchangedworld.world.Settings164;
 import com.sxilverr.unchangedworld.world.biome.Biome164;
-import com.sxilverr.unchangedworld.world.biome.Highlands164;
 import com.sxilverr.unchangedworld.world.biome.ModdedBiomes164;
 
 public class GenLayer164 extends GenLayer {
@@ -83,15 +77,11 @@ public class GenLayer164 extends GenLayer {
         GenLayer biomes = new GenLayerBiome164(200L, continents, zones, dryness, settings, newBiomes, layout164);
         biomes = GenLayerZoom164.magnify(1000L, biomes, 2);
         if (!beta) {
-            BiomeEntry[][] moddedHills = table(settings.moddedBiomes, Highlands164::hills);
-            BiomeEntry[][] moddedSubs = table(settings.moddedBiomes, Highlands164::subBiomes);
             biomes = new GenLayer164(
                 1000L,
                 biomes,
-                (owner, p, i,
-                    w) -> hills(owner, p, i, w, newBiomes, settings.deepOceanIslands, moddedHills, moddedSubs));
+                (owner, p, i, w) -> hills(owner, p, i, w, newBiomes, settings.deepOceanIslands));
         }
-        biomes = new GenLayerSubBiome164(1500L, biomes, settings.moddedBiomes);
 
         for (int i = 0; i < biomeSize; ++i) {
             biomes = new GenLayerZoom164(1000L + i, biomes);
@@ -99,35 +89,17 @@ public class GenLayer164 extends GenLayer {
                 biomes = new GenLayer164(3L, biomes, beta ? GenLayer164::addIslandBeta : GenLayer164::addIsland);
             }
             if (i == 1 && !beta) {
-                biomes = new GenLayer164(1000L, biomes, newBiomes ? GenLayer164::shore1710 : GenLayer164::shore);
+                biomes = new GenLayer164(1000L, biomes, newBiomes ? GenLayer164::shore189 : GenLayer164::shore);
                 biomes = new GenLayer164(1000L, biomes, GenLayer164::swampRivers);
             }
         }
 
         biomes = new GenLayer164(1000L, biomes, GenLayer164::smooth);
-        GenLayerRiverMix164 riverMix = new GenLayerRiverMix164(100L, biomes, rivers, settings.moddedBiomes);
+        GenLayerRiverMix164 riverMix = new GenLayerRiverMix164(100L, biomes, rivers);
         GenLayerVoronoiZoom164 voronoi = new GenLayerVoronoiZoom164(10L, riverMix);
         riverMix.initWorldGenSeed(seed);
         voronoi.initWorldGenSeed(seed);
         return new GenLayer[] { riverMix, voronoi, riverMix };
-    }
-
-    private static BiomeEntry[][] table(boolean moddedBiomes, IntFunction<List<BiomeEntry>> children) {
-        BiomeEntry[][] table = new BiomeEntry[BiomeGenBase.getBiomeGenArray().length][];
-
-        if (moddedBiomes) {
-            for (BiomeGenBase biome : ModdedBiomes164.generating()) {
-                List<BiomeEntry> entries = children.apply(biome.biomeID);
-                table[biome.biomeID] = entries.isEmpty() ? null : entries.toArray(new BiomeEntry[0]);
-            }
-        }
-
-        return table;
-    }
-
-    private static int pick(GenLayer164 layer, BiomeEntry[] entries) {
-        return ((BiomeEntry) WeightedRandom
-            .getItem(entries, layer.nextInt(WeightedRandom.getTotalWeight(entries)))).biome.biomeID;
     }
 
     @Override
@@ -253,13 +225,8 @@ public class GenLayer164 extends GenLayer {
             : p[i];
     }
 
-    private static int hills(GenLayer164 layer, int[] p, int i, int w, boolean newBiomes, boolean deepOceanIslands,
-        BiomeEntry[][] moddedHills, BiomeEntry[][] moddedSubs) {
+    private static int hills(GenLayer164 layer, int[] p, int i, int w, boolean newBiomes, boolean deepOceanIslands) {
         int center = p[i];
-
-        if (moddedSubs[center] != null && layer.nextInt(29) == 0) {
-            return pick(layer, moddedSubs[center]);
-        }
 
         boolean roll = layer.nextInt(3) == 0;
         boolean mutated = center >= MUTATION && ModdedBiomes164.isVanilla(center);
@@ -294,8 +261,6 @@ public class GenLayer164 extends GenLayer {
             hills = BiomeGenBase.extremeHillsPlus.biomeID;
         } else if (deepOceanIslands && base == BiomeGenBase.deepOcean.biomeID && layer.nextInt(3) == 0) {
             hills = layer.nextInt(2) == 0 ? BiomeGenBase.plains.biomeID : BiomeGenBase.forest.biomeID;
-        } else if (moddedHills[base] != null) {
-            hills = pick(layer, moddedHills[base]);
         }
 
         if (mutated) {
@@ -338,7 +303,7 @@ public class GenLayer164 extends GenLayer {
         if (center != ocean && center != BiomeGenBase.river.biomeID
             && center != BiomeGenBase.swampland.biomeID
             && center != hills) {
-            return nearOcean ? BiomeGenBase.beach.biomeID : center;
+            return nearOcean ? ModdedBiomes164.beach(center, BiomeGenBase.beach.biomeID) : center;
         }
 
         if (center == hills && (p[i - w] != hills || p[i + 1] != hills || p[i - 1] != hills || p[i + w] != hills)) {
@@ -348,7 +313,7 @@ public class GenLayer164 extends GenLayer {
         return center;
     }
 
-    private static int shore1710(GenLayer164 layer, int[] p, int i, int w) {
+    private static int shore189(GenLayer164 layer, int[] p, int i, int w) {
         int center = p[i];
         int north = p[i - w];
         int east = p[i + 1];
@@ -377,8 +342,10 @@ public class GenLayer164 extends GenLayer {
             return center;
         }
 
-        return Biome164.get(BiomeGenBase.getBiome(center)).enableSnow ? BiomeGenBase.coldBeach.biomeID
-            : BiomeGenBase.beach.biomeID;
+        return ModdedBiomes164.beach(
+            center,
+            Biome164.get(BiomeGenBase.getBiome(center)).enableSnow ? BiomeGenBase.coldBeach.biomeID
+                : BiomeGenBase.beach.biomeID);
     }
 
     private static boolean oceanic(int biome) {

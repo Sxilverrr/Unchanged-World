@@ -1,11 +1,32 @@
 {
   "required": true,
-  "minVersion": "0.8",
+  "minVersion": "0.7",
   "package": "com.sxilverr.unchangedworld.mixins",
   "refmap": "mixins.unchangedworld.refmap.json",
-  "target": "@env(DEFAULT)",
   "compatibilityLevel": "JAVA_8",
-  "mixins": ["BiomeGenBaseMixin", "BlockDoublePlantMixin", "BlockLiquidMixin", "BlockMixin", "ChunkMixin", "ItemMixin", "WeightedRandomChestContentMixin"],
+  "mixins": [
+    "BiomeGenBaseMixin",
+    "BlockBushMixin",
+    "BlockChestMixin",
+    "BlockDoublePlantMixin",
+    "BlockDynamicLiquidMixin",
+    "BlockLiquidMixin",
+    "BlockMixin",
+    "ChestGenHooksMixin",
+    "ChunkMixin",
+    "DesertPyramidMixin",
+    "EnumFacingPlaneMixin",
+    "ItemMixin",
+    "MineshaftRoomMixin",
+    "StrongholdMixin",
+    "StructureComponentMixin",
+    "VillageMixin",
+    "VillagePathMixin",
+    "VillageStartMixin",
+    "WeightedRandomChestContentMixin",
+    "WorldGenBigMushroomMixin",
+    "WorldMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

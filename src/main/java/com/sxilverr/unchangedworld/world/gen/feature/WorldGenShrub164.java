@@ -5,19 +5,20 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.WorldGenerator;
 
-public class WorldGenShrub164 extends WorldGenerator {
+import com.sxilverr.unchangedworld.world.World164;
+
+public class WorldGenShrub164 extends WorldGenerator164 {
 
     @Override
     public boolean generate(World world, Random rand, int x, int y, int z) {
         Block current;
 
-        while (((current = world.getBlock(x, y, z)) == Blocks.air || current == Blocks.leaves) && y > 0) {
+        while (((current = World164.getBlock(world, x, y, z)) == Blocks.air || current == Blocks.leaves) && y > 0) {
             --y;
         }
 
-        Block soil = world.getBlock(x, y, z);
+        Block soil = World164.getBlock(world, x, y, z);
 
         if (soil == Blocks.dirt || soil == Blocks.grass) {
             ++y;
@@ -33,8 +34,8 @@ public class WorldGenShrub164 extends WorldGenerator {
                         int dz = cz - z;
 
                         if ((Math.abs(dx) != radius || Math.abs(dz) != radius || rand.nextInt(2) != 0)
-                            && !world.getBlock(cx, cy, cz)
-                                .func_149730_j()) {
+                            && !World164.getBlock(world, cx, cy, cz)
+                                .isFullBlock()) {
                             this.setBlockAndNotifyAdequately(world, cx, cy, cz, Blocks.leaves, 0);
                         }
                     }
